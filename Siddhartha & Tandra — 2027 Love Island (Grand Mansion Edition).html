@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Siddhartha & Tandra — 2027 Love Island (Grand Mansion Edition)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #070412;
+      font-family: 'Inter', sans-serif;
+      touch-action: none;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .font-serif-romantic {
+      font-family: 'Playfair Display', serif;
+    }
+    .glass-pill {
+      background: rgba(16, 10, 34, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(244, 196, 130, 0.32);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 240, 210, 0.12);
+      color: #f8fafc;
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .glass-pill:active { transform: scale(0.95); }
+    .glass-pill.active-btn {
+      background: rgba(190, 24, 93, 0.65);
+      border-color: rgba(253, 224, 71, 0.9);
+      box-shadow: 0 0 18px rgba(244, 114, 182, 0.55);
+    }
+    .pink-action-pill {
+      background: linear-gradient(135deg, #f472b6 0%, #db2777 58%, #b45309 100%);
+      border: 1px solid rgba(254, 240, 138, 0.65);
+      box-shadow: 0 8px 26px rgba(219, 39, 119, 0.52);
+      color: #ffffff;
+      font-weight: 700;
+      transition: transform 0.14s ease;
+    }
+    .pink-action-pill:active { transform: scale(0.94); }
+    .gold-pill {
+      background: linear-gradient(135deg, #fef08a 0%, #eab308 55%, #b45309 100%);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 6px 20px rgba(234, 179, 8, 0.45);
+      color: #1c1006;
+      font-weight: 700;
+      transition: transform 0.14s ease;
+    }
+    .gold-pill:active { transform: scale(0.94); }
+    #joystick-zone {
+      position: fixed;
+      bottom: 20px;
+      left: 16px;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(253, 224, 71, 0.35);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    #joystick-knob {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.92), rgba(244,114,182,0.72));
+      border: 2px solid rgba(254, 240, 138, 0.85);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      transform: translate(0px, 0px);
+      pointer-events: none;
+    }
+    #couple-nametag {
+      position: fixed;
+      z-index: 10;
+      pointer-events: none;
+      transform: translate(-50%, -100%);
+      transition: opacity 0.25s ease;
+    }
+    #toast-msg {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 70;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    #toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0px);
+    }
+    .modal-backdrop {
+      background: rgba(7, 4, 18, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .cursor-blink {
+      display: inline-block;
+      width: 3px;
+      height: 1.1em;
+      background-color: #be185d;
+      vertical-align: text-bottom;
+      animation: blink 0.9s infinite;
+    }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(253, 224, 71, 0.4); border-radius: 99px; }
+    .ui-hidden { opacity: 0 !important; pointer-events: none !important; }
+    input, textarea { user-select: text !important; -webkit-user-select: text !important; }
+  </style>
+</head>
+<body>
+  <!-- 3D WebGL Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- Floating Couple Name Tag -->
+  <div id="couple-nametag" class="ui-el px-3 py-1 rounded-full bg-[#150c2b]/85 border border-amber-300/50 text-[11px] sm:text-xs font-medium text-pink-100 shadow-lg whitespace-nowrap">
+    Siddhartha ❤️ Tandra
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-msg" class="glass-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-amber-200 border-amber-300/50 text-center max-w-[92vw]">
+    ✨ Welcome to Siddhartha & Tandra's 2027 Grand Mansion Island!
+  </div>
+
+  <!-- TOP BAR UI -->
+  <div class="ui-el fixed top-2.5 left-2.5 right-2.5 z-30 flex items-start justify-between gap-2 pointer-events-none">
+    <!-- Top-Left: Explore the Island + Dropdown -->
+    <div class="relative pointer-events-auto">
+      <button id="explore-btn" class="glass-pill px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full flex items-center gap-2 text-xs sm:text-sm font-medium">
+        <span class="font-serif-romantic tracking-wide text-amber-100">Explore the Island</span>
+        <span id="explore-plus" class="text-pink-400 font-bold text-base leading-none transition-transform duration-200">+</span>
+      </button>
+
+      <!-- Explore Teleport Menu -->
+      <div id="explore-menu" class="hidden mt-2 w-64 sm:w-72 rounded-2xl glass-pill p-2 flex flex-col gap-1 shadow-2xl max-h-[74vh] overflow-y-auto custom-scroll">
+        <button data-loc="villa" class="loc-btn w-full text-left px-3 py-2 rounded-xl hover:bg-pink-500/25 flex items-center gap-3 text-xs sm:text-sm transition">
+          <span class="text-lg">🏰</span>
+          <div><div class="font-semibold text-amber-100">Grand Love Villa</div><div class="text-[11px] text-purple-200/75">26×20m Mansion, Auto-Gate & Pool</div></div>
+        </button>
+        <button data-loc="photos" class="loc-btn w-full text-left px-3 py-2 rounded-xl hover:bg-pink-500/25 flex items-center gap-3 text-xs sm:text-sm transition">
+          <span class="text-lg">🖼️</span>
+          <div><div class="font-semibold text-white">Luxury Photo Gallery Wall</div><div class="text-[11px] text-purple-200/75">5 Gold-Framed Couple Portraits</div></div>
+        </button>
+        <button data-loc="tv" class="loc-btn w-full text-left px-3 py-2 rounded-xl hover:bg-pink-500/25 flex items-center gap-3 text-xs sm:text-sm transition">
+          <span class="text-lg">📺</span>
+          <div><div class="font-semibold text-white">Home Cinema & Smart TV</div><div class="text-[11px] text-purple-200/75">YouTube, Spotify, MP4 & Jukebox</div></div>
+        </button>
+        <button data-loc="cruise" class="loc-btn w-full text-left px-3 py-2 rounded-xl hover:bg-pink-500/25 flex items-center gap-3 text-xs sm:text-sm transition">
+          <span class="text-lg">🚢</span>
+          <div><div class="font-semibold text-white">Royal 2027 Cruise Ship</div><div class="text-[11px] text-purple-200/75">Sail Ocean & Grand Skyshot Show</div></div>
+        </button>
+        <button data-loc="balloon" class="loc-btn w-full text-left px-3 py-2 rounded-xl hover:bg-pink-500/25 flex items-center gap-3 text-xs sm:text-sm transition">
+          <span class="text-lg">🎈</span>
+          <div><div class="font-semibold text-white">Flyable Hot Air Balloon</div><div class="text-[11px] text-purple-200/75">360° Free Flight & Scenic Tour</div></div>
+        </button>
+        <button data-loc="arch" class="loc-btn w-full text-left px-3 py-2 rounded-xl hover:bg-pink-500/25 flex items-center gap-3 text-xs sm:text-sm transition">
+          <span class="text-lg">✨</span>
+          <div><div class="font-semibold text-white">2027 New Year Arch</div><div class="text-[11px] text-purple-200/75">Read & Edit Love Letter</div></div>
+        </button>
+        <button data-loc="ferris" class="loc-btn w-full text-left px-3 py-2 rounded-xl hover:bg-pink-500/25 flex items-center gap-3 text-xs sm:text-sm transition">
+          <span class="text-lg">🎡</span>
+          <div><div class="font-semibold text-white">Neon Sky Swing</div><div class="text-[11px] text-purple-200/75">Ride the Ferris Wheel</div></div>
+        </button>
+        <button data-loc="lantern" class="loc-btn w-full text-left px-3 py-2 rounded-xl hover:bg-pink-500/25 flex items-center gap-3 text-xs sm:text-sm transition">
+          <span class="text-lg">🏮</span>
+          <div><div class="font-semibold text-white">Wish Lantern Pier</div><div class="text-[11px] text-purple-200/75">Release Glowing Sky Faanush</div></div>
+        </button>
+        <button data-loc="waterfall" class="loc-btn w-full text-left px-3 py-2 rounded-xl hover:bg-pink-500/25 flex items-center gap-3 text-xs sm:text-sm transition">
+          <span class="text-lg">🌊</span>
+          <div><div class="font-semibold text-white">Crystal Waterfall & Bridge</div><div class="text-[11px] text-purple-200/75">Glowing lagoon & Heart Arch</div></div>
+        </button>
+        <button data-loc="bonfire" class="loc-btn w-full text-left px-3 py-2 rounded-xl hover:bg-pink-500/25 flex items-center gap-3 text-xs sm:text-sm transition">
+          <span class="text-lg">🔥</span>
+          <div><div class="font-semibold text-white">Beach Bonfire Lounge</div><div class="text-[11px] text-purple-200/75">Stargaze by the shoreline</div></div>
+        </button>
+        <div class="border-t border-amber-300/20 my-1"></div>
+        <button id="toggle-nametag-btn" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-purple-500/20 flex items-center justify-between text-xs text-purple-200">
+          <span>Show Couple Name Tag</span>
+          <span id="nametag-status" class="text-amber-300 font-semibold">ON</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Top-Right Quick Controls -->
+    <div class="flex items-center gap-1.5 pointer-events-auto flex-wrap justify-end">
+      <button id="sky-mood-btn" class="glass-pill px-2.5 py-2 rounded-full text-xs flex items-center gap-1" title="Switch Sky Mood">
+        <span id="sky-mood-icon">🌌</span>
+        <span id="sky-mood-label" class="hidden md:inline">Aurora</span>
+      </button>
+      <button id="quick-skyshot-btn" class="pink-action-pill px-3 py-2 rounded-full text-xs flex items-center gap-1" title="Fire Skyshot">
+        <span>🎆</span>
+        <span class="hidden sm:inline">Skyshot</span>
+      </button>
+      <button id="quick-music-btn" class="glass-pill px-2.5 py-2 rounded-full text-xs" title="Music / Mute">
+        <span id="music-icon">🎵</span>
+      </button>
+      <button id="snapshot-btn" class="glass-pill px-2.5 py-2 rounded-full text-xs" title="Save Snapshot PNG">📸</button>
+    </div>
+  </div>
+
+  <!-- CONTEXTUAL CENTER-BOTTOM ACTION BAR -->
+  <div id="context-bar" class="ui-el fixed bottom-[154px] sm:bottom-[144px] left-1/2 -translate-x-1/2 z-25 flex flex-wrap items-center justify-center gap-2 w-[94%] max-w-2xl pointer-events-none"></div>
+
+  <!-- BOTTOM-LEFT VIRTUAL JOYSTICK -->
+  <div id="joystick-zone" class="ui-el" aria-label="Movement Joystick">
+    <div id="joystick-knob"></div>
+  </div>
+
+  <!-- BOTTOM-RIGHT 3x2 COUPLE EMOTE CONTROLS -->
+  <div class="ui-el fixed bottom-5 right-3.5 z-20 grid grid-cols-3 gap-1.5 sm:gap-2">
+    <button id="btn-hug" class="glass-pill px-2.5 py-2.5 sm:px-3.5 rounded-2xl text-[11px] sm:text-xs font-medium text-center">🤗 Hug</button>
+    <button id="btn-dance" class="glass-pill px-2.5 py-2.5 sm:px-3.5 rounded-2xl text-[11px] sm:text-xs font-medium text-center">💃 Dance</button>
+    <button id="btn-sit" class="glass-pill px-2.5 py-2.5 sm:px-3.5 rounded-2xl text-[11px] sm:text-xs font-medium text-center">🪑 Sit</button>
+    <button id="btn-run" class="glass-pill px-2.5 py-2.5 sm:px-3.5 rounded-2xl text-[11px] sm:text-xs font-medium text-center">🏃 Run</button>
+    <button id="btn-kiss" class="glass-pill px-2.5 py-2.5 sm:px-3.5 rounded-2xl text-[11px] sm:text-xs font-medium text-center">😘 Kiss</button>
+    <button id="btn-propose" class="glass-pill px-2.5 py-2.5 sm:px-3.5 rounded-2xl text-[11px] sm:text-xs font-medium text-center">🌹 Propose</button>
+  </div>
+
+  <!-- HIDDEN FILE INPUTS -->
+  <input type="file" id="photo-file-input" accept="image/*" class="hidden" />
+  <input type="file" id="media-file-input" accept="audio/*,video/*" class="hidden" />
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: 2027 NEW YEAR LOVE LETTER                        -->
+  <!-- ========================================================= -->
+  <div id="letter-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="relative w-full max-w-sm bg-[#fbf0dc] text-[#4a1d2c] rounded-3xl p-6 sm:p-7 shadow-2xl border-2 border-[#e5c589]">
+      <button id="close-letter-btn" class="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-[#7c3b4d] hover:bg-[#e7d6ba] transition text-lg font-bold">✕</button>
+      <button id="edit-letter-toggle" class="absolute top-4 left-4 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#e9d7ba] text-[#6b283b] hover:bg-[#dec49c] transition">✏️ Edit</button>
+      <div class="flex justify-center mb-4 mt-2">
+        <div class="w-14 h-14 rounded-full bg-gradient-to-br from-[#e11d48] to-[#9f1239] shadow-lg flex items-center justify-center border-4 border-[#fda4af]/40">
+          <span class="text-white text-2xl">♥</span>
+        </div>
+      </div>
+      <div class="border-t border-[#d8c19e] mb-4"></div>
+      <div id="letter-read-view" class="min-h-[150px] font-serif-romantic text-[16px] leading-relaxed text-[#4a1d2c]">
+        <span id="letter-typed-text"></span><span id="letter-cursor" class="cursor-blink"></span>
+      </div>
+      <div id="letter-edit-view" class="hidden flex flex-col gap-3">
+        <textarea id="letter-textarea" rows="5" class="w-full rounded-xl p-3 bg-[#fffaf0] border border-[#d6bc93] text-[#4a1d2c] text-sm font-serif-romantic focus:outline-none focus:ring-2 focus:ring-pink-400"></textarea>
+        <button id="save-letter-btn" class="w-full py-2.5 rounded-xl bg-[#be185d] text-white font-semibold text-sm shadow hover:bg-[#9d174d] transition">Save Love Letter 💌</button>
+      </div>
+      <div class="border-t border-[#d8c19e] mt-5 pt-3 flex justify-between items-center text-xs text-[#8a5260]">
+        <span>✨ Happy New Year 2027</span>
+        <span>Siddhartha ❤️ Tandra</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: 100% FIXED SMART CINEMA TV & JUKEBOX             -->
+  <!-- ========================================================= -->
+  <div id="tv-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-lg rounded-3xl glass-pill p-4 sm:p-5 border border-amber-300/40 shadow-2xl max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📺</span>
+          <h2 class="font-semibold text-base sm:text-lg text-amber-100">Grand Villa Smart Cinema TV</h2>
+        </div>
+        <button id="close-tv-btn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+      </div>
+
+      <!-- TV Display -->
+      <div class="relative w-full aspect-video rounded-2xl bg-black border-4 border-[#3b235a] shadow-[0_0_32px_rgba(244,114,182,0.4)] overflow-hidden mb-3 flex items-center justify-center">
+        <iframe id="tv-embed-iframe" class="hidden w-full h-full" src="" title="Smart Cinema TV" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <video id="tv-native-video" class="hidden w-full h-full object-contain bg-black" controls playsinline crossorigin="anonymous"></video>
+        <div id="tv-audio-wrap" class="hidden w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#1b0f36] via-[#3d114d] to-[#120924] p-4 text-center">
+          <div class="text-3xl mb-2 animate-pulse">🎧💖</div>
+          <div id="tv-audio-title" class="text-sm font-semibold text-amber-200 mb-3">Playing Audio</div>
+          <audio id="tv-native-audio" class="w-full max-w-xs" controls></audio>
+        </div>
+        <div id="tv-visualizer-screen" class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#1b0f36] via-[#341145] to-[#120924] p-4 text-center">
+          <div class="text-3xl mb-1.5 animate-pulse">💖🎵💖</div>
+          <div id="tv-now-playing" class="text-sm sm:text-base font-semibold text-amber-200">Paste YouTube, Spotify, Vimeo, MP4/MP3 or Pick a Song</div>
+          <div class="text-xs text-purple-200/80 mt-1">Music continues smoothly while you explore the Grand Villa</div>
+          <div class="flex items-end gap-1.5 h-9 mt-3">
+            <div class="w-2 bg-pink-400 rounded-full h-3 animate-bounce" style="animation-delay:0s"></div>
+            <div class="w-2 bg-amber-300 rounded-full h-7 animate-bounce" style="animation-delay:0.15s"></div>
+            <div class="w-2 bg-cyan-300 rounded-full h-5 animate-bounce" style="animation-delay:0.3s"></div>
+            <div class="w-2 bg-pink-400 rounded-full h-8 animate-bounce" style="animation-delay:0.45s"></div>
+            <div class="w-2 bg-amber-300 rounded-full h-4 animate-bounce" style="animation-delay:0.6s"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- YouTube Standard / No-Cookie Toggle + Direct Fallback -->
+      <div id="yt-fallback-bar" class="hidden mb-3 p-2.5 rounded-2xl bg-amber-500/10 border border-amber-300/30 flex flex-col gap-2">
+        <div class="text-[11px] text-amber-100/90 leading-snug">
+          💡 If YouTube restricts embedding a copyrighted music video, switch embed mode or open it directly:
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="yt-nocookie-btn" class="glass-pill px-3 py-1.5 rounded-xl text-[11px] font-medium hover:bg-purple-500/30">🍪 Switch to No-Cookie Embed</button>
+          <a id="yt-open-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="gold-pill px-3 py-1.5 rounded-xl text-[11px] inline-flex items-center gap-1">↗ Open Video in New Tab / App</a>
+        </div>
+      </div>
+
+      <!-- Universal URL Input -->
+      <div class="mb-3">
+        <label class="block text-[11px] text-purple-200 mb-1 font-medium">Paste YouTube / Shorts / Spotify / Vimeo / Direct MP4 or MP3 Link</label>
+        <div class="flex gap-2">
+          <input id="tv-url-input" type="text" placeholder="youtu.be/..., spotify.com/track/..., vimeo.com/..., .mp4/.mp3" class="flex-1 bg-[#110824] border border-amber-300/35 rounded-xl px-3 py-2 text-xs text-white placeholder-purple-300/40 focus:outline-none focus:border-pink-400" />
+          <button id="tv-play-url-btn" class="pink-action-pill px-4 py-2 rounded-xl text-xs whitespace-nowrap">Play ▶</button>
+        </div>
+      </div>
+
+      <!-- Built-in 4-Song Romantic Jukebox (100% Offline) -->
+      <div class="mb-3">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] text-amber-200/90 font-medium">✨ Built-in Romantic Jukebox (100% Offline)</span>
+          <div class="flex items-center gap-1.5 text-[11px] text-purple-200">
+            <span>🔊</span>
+            <input id="jukebox-vol" type="range" min="0" max="100" value="65" class="w-16 accent-pink-400" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          <button data-track="0" class="synth-track-btn glass-pill py-2 px-2 rounded-xl text-[11px] hover:bg-pink-500/30">🎹 Starlight Piano</button>
+          <button data-track="1" class="synth-track-btn glass-pill py-2 px-2 rounded-xl text-[11px] hover:bg-pink-500/30">💃 Midnight Waltz</button>
+          <button data-track="2" class="synth-track-btn glass-pill py-2 px-2 rounded-xl text-[11px] hover:bg-pink-500/30">🌊 Ocean Dream</button>
+          <button data-track="3" class="synth-track-btn glass-pill py-2 px-2 rounded-xl text-[11px] hover:bg-pink-500/30">🔔 New Year Chimes</button>
+        </div>
+      </div>
+
+      <!-- Local MP3/MP4 Upload (Live 3D VideoTexture!) + Stop -->
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-amber-300/20">
+        <button id="upload-local-media-btn" class="flex-1 glass-pill py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 hover:bg-purple-500/30">
+          <span>📁</span> Upload Local MP3 / MP4 (Plays Live on 3D TV!)
+        </button>
+        <button id="stop-tv-btn" class="glass-pill py-2.5 px-3.5 rounded-xl text-xs text-pink-300 hover:bg-pink-500/20">⏹ Stop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: PHOTO GALLERY MANAGER & LIGHTBOX                 -->
+  <!-- ========================================================= -->
+  <div id="photo-manager-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-md rounded-3xl glass-pill p-4 sm:p-5 border border-amber-300/40 shadow-2xl max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-semibold text-base sm:text-lg text-amber-100 flex items-center gap-2">🖼️ Luxury Photo Gallery Wall</h2>
+        <button id="close-photo-mgr-btn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <p class="text-xs text-purple-200/80 mb-3">Inspect, rotate 90°, zoom/crop, edit captions, or upload your own photos for the 5 Gold Frames inside your Grand Villa.</p>
+      <div id="photo-mgr-list" class="flex flex-col gap-2 mb-4"></div>
+      <button id="mgr-go-gallery-btn" class="w-full pink-action-pill py-2.5 rounded-2xl text-xs sm:text-sm">🏰 Stand in Front of Photo Wall</button>
+    </div>
+  </div>
+
+  <!-- Fullscreen Photo Lightbox -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl glass-pill p-4 border border-amber-300/50 shadow-2xl flex flex-col items-center gap-3">
+      <div class="w-full flex items-center justify-between">
+        <span id="lb-title" class="text-sm font-serif-romantic text-amber-200">Memory Frame</span>
+        <button id="close-lb-btn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <canvas id="lb-canvas" width="420" height="520" class="w-full max-h-[50vh] object-contain rounded-2xl border-2 border-amber-300/60 shadow-xl bg-black"></canvas>
+      <input id="lb-caption-input" type="text" class="w-full bg-[#120826] border border-amber-300/35 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-400" placeholder="Edit photo caption..." />
+      <div class="w-full flex items-center gap-2 text-xs text-purple-200">
+        <span>🔍 Zoom:</span>
+        <input id="lb-zoom-slider" type="range" min="100" max="160" value="118" class="flex-1 accent-amber-400" />
+      </div>
+      <div class="grid grid-cols-3 gap-2 w-full">
+        <button id="lb-rotate-btn" class="glass-pill py-2 rounded-xl text-xs font-medium hover:bg-purple-500/30">🔄 Rotate 90°</button>
+        <button id="lb-upload-btn" class="glass-pill py-2 rounded-xl text-xs font-medium hover:bg-purple-500/30">📸 Upload</button>
+        <button id="lb-save-btn" class="gold-pill py-2 rounded-xl text-xs">✓ Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: SKY LANTERN WISH (FAANUSH) MODAL                 -->
+  <!-- ========================================================= -->
+  <div id="wish-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl glass-pill p-5 border border-amber-300/50 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-serif-romantic text-lg text-amber-200 flex items-center gap-2">🏮 Release a 2027 Wish Lantern</h2>
+        <button id="close-wish-btn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <p class="text-xs text-purple-200/80 mb-3">Write a 2027 wish for Siddhartha & Tandra, then release your glowing golden Faanush into the starry night!</p>
+      <input id="wish-input" type="text" maxlength="60" placeholder="e.g. Forever together in 2027 ❤️" class="w-full bg-[#120826] border border-amber-300/40 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-purple-300/40 focus:outline-none focus:border-amber-300 mb-3" />
+      <button id="release-wish-confirm" class="w-full gold-pill py-2.5 rounded-xl text-sm shadow-lg">✨ Light & Release Faanush</button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MAIN 3D GRAND MANSION ISLAND APPLICATION SCRIPT           -->
+  <!-- ========================================================= -->
+  <script>
+    window.onload = function () {
+      // =========================================================
+      // 1. GLOBAL STATE
+      // =========================================================
+      const state = {
+        mode: 'island', // 'island' | 'ferris' | 'cruise' | 'balloon'
+        insideVilla: false,
+        partyLights: false,
+        action: 'idle', // 'idle' | 'hug' | 'dance' | 'sit' | 'kiss' | 'propose'
+        isRunning: false,
+        isSailing: false,
+        sailAngle: 0,
+        balloonAutoTour: false,
+        balloonTourT: 0,
+        balloonAltInput: 0,
+        showNameTag: true,
+        musicPlaying: false,
+        isMuted: false,
+        jukeboxVol: 0.65,
+        currentTrack: 0,
+        tvStatusText: 'Tap TV to Play Favourite Song',
+        usingVideoTexture: false,
+        currentYTId: null,
+        useNoCookieYT: false,
+        skyMoodIdx: 0, // 0: Midnight Aurora, 1: Romantic Sunset, 2: Golden Starlight, 3: Moonlit Snowfall
+        activeFrameIndex: 0,
+        gateOpenAmt: 0,
+        frontDoorOpenAmt: 0,
+        backDoorOpenAmt: 0,
+        gateChimed: false,
+        frontDoorChimed: false,
+        backDoorChimed: false,
+        letterText: localStorage.getItem('st_grand_letter') ||
+          "Happy New Year 2027, My Love Tandra ❤️\n\nAs we step into 2027 together, I built this entire dream island and grand mansion just for us. Every star, every firework, and every memory on our wall is a promise that I will always love you.\n\nForever yours,\nSiddhartha",
+        joystick: { x: 0, y: 0, active: false },
+        keys: {},
+        cameraYaw: 0,
+        cameraPitch: 0.36,
+        cameraDist: 9.2,
+        ferrisAngle: 0,
+        nearZone: null
+      };
+
+      // =========================================================
+      // 2. WEB AUDIO SYNTHESIZER (4 JUKEBOX SONGS + FIREWORKS + CHIMES)
+      // =========================================================
+      let audioCtx = null;
+      let musicInterval = null;
+      let noteStep = 0;
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      }
+
+      const melodies = [
+        // 0: Starlight Piano
+        [261.63, 329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63, 293.66, 349.23, 440.00, 523.25],
+        // 1: Midnight Waltz
+        [293.66, 369.99, 440.00, 587.33, 440.00, 369.99, 246.94, 293.66, 369.99, 493.88, 440.00, 293.66],
+        // 2: Ocean Dream
+        [220.00, 261.63, 329.63, 392.00, 329.63, 261.63, 196.00, 246.94, 293.66, 392.00, 329.63, 246.94],
+        // 3: New Year Chimes
+        [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 587.33, 739.99, 880.00, 1174.66, 880.00, 739.99]
+      ];
+      const melodyNames = ['Starlight Piano', 'Midnight Waltz', 'Ocean Dream', 'New Year Chimes'];
+
+      function playSoftNote(freq, duration = 1.5, vol = 0.08, type = 'sine') {
+        if (!audioCtx || state.isMuted) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        const scaledVol = Math.max(0.001, vol * state.jukeboxVol);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(scaledVol, audioCtx.currentTime + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      }
+
+      function playSparkleChime() {
+        initAudio();
+        if (!audioCtx || state.isMuted) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => playSoftNote(f, 0.5, 0.055, 'triangle'), i * 75);
+        });
+      }
+
+      function playCelebrationFanfare() {
+        initAudio();
+        if (!audioCtx || state.isMuted) return;
+        [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => playSoftNote(f, 0.7, 0.09, 'triangle'), i * 110);
+        });
+      }
+
+      function startMusic(trackIndex = state.currentTrack) {
+        initAudio();
+        stopMusic();
+        state.currentTrack = trackIndex;
+        state.musicPlaying = true;
+        state.isMuted = false;
+        state.tvStatusText = '♫ ' + melodyNames[trackIndex] + ' ♫';
+        noteStep = 0;
+        updateMusicUI();
+
+        const notes = melodies[trackIndex] || melodies[0];
+        playSoftNote(notes[0], 1.6, 0.08);
+        musicInterval = setInterval(() => {
+          noteStep = (noteStep + 1) % notes.length;
+          playSoftNote(notes[noteStep], 1.6, 0.08, trackIndex === 3 ? 'triangle' : 'sine');
+          if (noteStep % 4 === 0) playSoftNote(notes[noteStep] / 2, 2.2, 0.05);
+        }, 580);
+      }
+
+      function stopMusic() {
+        if (musicInterval) { clearInterval(musicInterval); musicInterval = null; }
+        state.musicPlaying = false;
+        updateMusicUI();
+      }
+
+      function updateMusicUI() {
+        const btn = document.getElementById('quick-music-btn');
+        const icon = document.getElementById('music-icon');
+        btn.classList.toggle('active-btn', state.musicPlaying && !state.isMuted);
+        icon.textContent = state.isMuted ? '🔇' : '🎵';
+      }
+
+      function playFireworkLaunchSound() {
+        initAudio();
+        if (!audioCtx || state.isMuted) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(920, now + 0.44);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.48);
+      }
+
+      function playFireworkBoomSound() {
+        initAudio();
+        if (!audioCtx || state.isMuted) return;
+        const bufferSize = Math.floor(audioCtx.sampleRate * 0.6);
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.14));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass'; filter.frequency.setValueAtTime(720, audioCtx.currentTime);
+        const nGain = audioCtx.createGain();
+        nGain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        nGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+        noise.connect(filter); filter.connect(nGain); nGain.connect(audioCtx.destination);
+        noise.start();
+      }
+
+      // =========================================================
+      // 3. THREE.JS ULTRA SCENE & RENDERER (ACES TONE MAPPING)
+      // =========================================================
+      const container = document.getElementById('canvas-container');
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x09051a);
+      scene.fog = new THREE.FogExp2(0x0d0724, 0.0062);
+
+      const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 420);
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        preserveDrawingBuffer: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+      container.appendChild(renderer.domElement);
+
+      const ambientLight = new THREE.AmbientLight(0xa78bfa, 0.72);
+      scene.add(ambientLight);
+
+      const moonLight = new THREE.DirectionalLight(0xe0e7ff, 1.05);
+      moonLight.position.set(-40, 56, -45);
+      moonLight.castShadow = true;
+      moonLight.shadow.mapSize.width = 1024;
+      moonLight.shadow.mapSize.height = 1024;
+      moonLight.shadow.camera.near = 5;
+      moonLight.shadow.camera.far = 160;
+      moonLight.shadow.camera.left = -52;
+      moonLight.shadow.camera.right = 52;
+      moonLight.shadow.camera.top = 52;
+      moonLight.shadow.camera.bottom = -52;
+      scene.add(moonLight);
+
+      const hemiLight = new THREE.HemisphereLight(0x8b5cf6, 0x2b1236, 0.55);
+      scene.add(hemiLight);
+
+      const fireworkFlashLight = new THREE.PointLight(0xfde047, 0, 120);
+      fireworkFlashLight.position.set(0, 28, 0);
+      scene.add(fireworkFlashLight);
+
+      // =========================================================
+      // 4. PROCEDURAL TEXTURES & LIVE 3D TV CANVAS
+      // =========================================================
+      function createWoodTexture(base, line) {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = base; ctx.fillRect(0, 0, 512, 512);
+        ctx.strokeStyle = line; ctx.lineWidth = 3;
+        for (let y = 0; y < 512; y += 64) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.03)'; ctx.fillRect(0, y + 12, 512, 18);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(4, 4);
+        return tex;
+      }
+
+      function createMarbleTexture(base = '#f1f5f9', vein = 'rgba(148,163,184,0.28)') {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = base; ctx.fillRect(0, 0, 512, 512);
+        ctx.strokeStyle = vein; ctx.lineWidth = 3;
+        for (let i = 0; i < 18; i++) {
+          ctx.beginPath();
+          ctx.moveTo(Math.random() * 512, 0);
+          ctx.bezierCurveTo(Math.random() * 512, 170, Math.random() * 512, 340, Math.random() * 512, 512);
+          ctx.stroke();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3, 3);
+        return tex;
+      }
+
+      function createSandTexture() {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#7e6888'; ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 40; i++) {
+          ctx.strokeStyle = 'rgba(255,235,255,0.05)'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(0, i * 13);
+          ctx.bezierCurveTo(170, i * 13 + 8, 340, i * 13 - 8, 512, i * 13); ctx.stroke();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(7, 7);
+        return tex;
+      }
+
+      function createGlowTexture(colorHex) {
+        const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+        const ctx = c.getContext('2d');
+        const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+        g.addColorStop(0, colorHex); g.addColorStop(0.35, colorHex + '88'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+        return new THREE.CanvasTexture(c);
+      }
+      const warmGlowTex = createGlowTexture('#fde68a');
+
+      function createNeonSignTexture(text, borderCol = '#fde047') {
+        const c = document.createElement('canvas'); c.width = 1024; c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#120724'; ctx.fillRect(0, 0, 1024, 256);
+        ctx.strokeStyle = borderCol; ctx.lineWidth = 10; ctx.strokeRect(12, 12, 1000, 232);
+        ctx.shadowColor = '#f472b6'; ctx.shadowBlur = 32; ctx.fillStyle = '#fff1f7';
+        ctx.font = 'bold 74px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(text, 512, 128);
+        return new THREE.CanvasTexture(c);
+      }
+
+      // Live 3D TV Screen Canvas (Default Equalizer + Now Playing)
+      const tvCanvas = document.createElement('canvas');
+      tvCanvas.width = 512; tvCanvas.height = 288;
+      const tvCtx = tvCanvas.getContext('2d');
+      const tvCanvasTex = new THREE.CanvasTexture(tvCanvas);
+
+      function updateTVScreenCanvas(t) {
+        if (state.usingVideoTexture) return;
+        const g = tvCtx.createLinearGradient(0, 0, 512, 288);
+        g.addColorStop(0, '#160932'); g.addColorStop(1, '#4a104e');
+        tvCtx.fillStyle = g; tvCtx.fillRect(0, 0, 512, 288);
+        tvCtx.fillStyle = '#fef08a'; tvCtx.font = 'bold 26px Inter, sans-serif'; tvCtx.textAlign = 'center';
+        tvCtx.fillText('Siddhartha ❤️ Tandra Cinema TV', 256, 58);
+        tvCtx.fillStyle = '#fbcfe8'; tvCtx.font = '18px Inter, sans-serif';
+        tvCtx.fillText(state.tvStatusText.slice(0, 40), 256, 94);
+        const active = state.musicPlaying || !document.getElementById('tv-embed-iframe').classList.contains('hidden');
+        for (let i = 0; i < 16; i++) {
+          const h = 16 + Math.abs(Math.sin(t * 5.2 + i * 0.55)) * (active ? 105 : 28);
+          tvCtx.fillStyle = i % 3 === 0 ? '#f472b6' : (i % 3 === 1 ? '#fde047' : '#38bdf8');
+          tvCtx.fillRect(58 + i * 25, 252 - h, 14, h);
+        }
+        tvCanvasTex.needsUpdate = true;
+      }
+
+      // =========================================================
+      // 5. SKY, AURORA, OCEAN, SNOWFALL & EXPANDED GRAND ISLAND
+      // =========================================================
+      // Multi-Color Starfield
+      const starGeo = new THREE.BufferGeometry();
+      const starCount = 1350;
+      const starPos = new Float32Array(starCount * 3);
+      const starCol = new Float32Array(starCount * 3);
+      const starPalette = [new THREE.Color(0xffffff), new THREE.Color(0xfef08a), new THREE.Color(0xf9a8d4), new THREE.Color(0xbae6fd)];
+      for (let i = 0; i < starCount; i++) {
+        const r = 135 + Math.random() * 110;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.random() * Math.PI * 0.48;
+        starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        starPos[i * 3 + 1] = 14 + r * Math.cos(phi);
+        starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+        const c = starPalette[i % starPalette.length];
+        starCol[i * 3] = c.r; starCol[i * 3 + 1] = c.g; starCol[i * 3 + 2] = c.b;
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+      scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 0.85, vertexColors: true, transparent: true, opacity: 0.92 })));
+
+      // Shimmering Aurora Borealis Ribbons
+      const auroraGroup = new THREE.Group();
+      const auroraRibbons = [];
+      [0x34d399, 0xc084fc, 0xf472b6].forEach((col, idx) => {
+        const mesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(115, 16, 24, 1),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.16, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        mesh.position.set((idx - 1) * 26, 48 + idx * 4, -92 - idx * 10);
+        mesh.rotation.y = (idx - 1) * 0.25;
+        auroraGroup.add(mesh);
+        auroraRibbons.push(mesh);
+      });
+      scene.add(auroraGroup);
+
+      // Glowing Moon + Halo
+      const moon = new THREE.Mesh(new THREE.SphereGeometry(7.5, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfef3c7 }));
+      moon.position.set(-62, 56, -85);
+      scene.add(moon);
+      const moonHalo = new THREE.Mesh(
+        new THREE.SphereGeometry(12, 24, 24),
+        new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending })
+      );
+      moonHalo.position.copy(moon.position);
+      scene.add(moonHalo);
+
+      // Shooting Star
+      const shootingStar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.06, 0.25, 8.5, 6),
+        new THREE.MeshBasicMaterial({ color: 0xfef9c3, transparent: true, opacity: 0 })
+      );
+      shootingStar.rotation.z = Math.PI * 0.35;
+      scene.add(shootingStar);
+      let shootTimer = 4.0;
+
+      // Snowfall Particles (for Moonlit Snowfall mood)
+      const snowCount = 320;
+      const snowGeo = new THREE.BufferGeometry();
+      const snowPos = new Float32Array(snowCount * 3);
+      for (let i = 0; i < snowCount; i++) {
+        snowPos[i * 3] = (Math.random() - 0.5) * 95;
+        snowPos[i * 3 + 1] = Math.random() * 38;
+        snowPos[i * 3 + 2] = (Math.random() - 0.5) * 95;
+      }
+      snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+      const snowPoints = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xe0f2fe, size: 0.36, transparent: true, opacity: 0.88 }));
+      snowPoints.visible = false;
+      scene.add(snowPoints);
+
+      // Animated Undulating 3D Ocean + Shoreline Foam Ring
+      const oceanGeo = new THREE.PlaneGeometry(420, 420, 46, 46);
+      oceanGeo.rotateX(-Math.PI / 2);
+      const ocean = new THREE.Mesh(
+        oceanGeo,
+        new THREE.MeshStandardMaterial({ color: 0x0a4b6e, emissive: 0x061f36, roughness: 0.16, metalness: 0.5, flatShading: true })
+      );
+      ocean.position.y = -0.55;
+      ocean.receiveShadow = true;
+      scene.add(ocean);
+
+      const foamRing = new THREE.Mesh(
+        new THREE.RingGeometry(39.8, 42.2, 64),
+        new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.25, side: THREE.DoubleSide })
+      );
+      foamRing.rotation.x = -Math.PI / 2;
+      foamRing.position.y = -0.18;
+      scene.add(foamRing);
+
+      // Expanded Lush Grand Island (Radius 40m so 26×20m Mansion + All Attractions breathe beautifully!)
+      const islandBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(40, 44, 1.6, 60),
+        new THREE.MeshStandardMaterial({ color: 0x624d6e, roughness: 0.92 })
+      );
+      islandBase.position.y = -0.78;
+      islandBase.receiveShadow = true;
+      scene.add(islandBase);
+
+      const beachTop = new THREE.Mesh(
+        new THREE.CylinderGeometry(39.2, 39.8, 0.22, 60),
+        new THREE.MeshStandardMaterial({ map: createSandTexture(), roughness: 0.92 })
+      );
+      beachTop.position.y = -0.05;
+      beachTop.receiveShadow = true;
+      scene.add(beachTop);
+
+      // Pathway Lantern Helper
+      function createLantern(x, z, parent = scene, y = 0) {
+        const g = new THREE.Group();
+        g.position.set(x, y, z);
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.42), new THREE.MeshStandardMaterial({ color: 0x1e1633 }));
+        base.position.y = 0.07; g.add(base);
+        const glow = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.48, 0.28), new THREE.MeshBasicMaterial({ color: 0xfde68a }));
+        glow.position.y = 0.36; g.add(glow);
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.46), new THREE.MeshStandardMaterial({ color: 0x1e1633 }));
+        cap.position.y = 0.64; g.add(cap);
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: warmGlowTex, transparent: true, blending: THREE.AdditiveBlending, opacity: 0.58 }));
+        sprite.scale.set(1.9, 1.9, 1); sprite.position.y = 0.4; g.add(sprite);
+        parent.add(g);
+      }
+
+      [[-3.5, -10], [3.5, -10], [-3.5, -18], [3.5, -18], [-12, 2], [12, 2], [22, -2], [-22, -2]].forEach(p => createLantern(p[0], p[1]));
+
+      // Swaying Palm Trees
+      const palmTrees = [];
+      function createPalmTree(x, z, rotY = 0, scale = 1) {
+        const tree = new THREE.Group();
+        tree.position.set(x, 0, z); tree.rotation.y = rotY; tree.scale.setScalar(scale);
+        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3b241d, roughness: 0.9 });
+        for (let i = 0; i < 6; i++) {
+          const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.24 - i * 0.02, 0.28 - i * 0.02, 1.2, 7), trunkMat);
+          seg.position.set(Math.sin(i * 0.22) * 0.35, 0.58 + i * 1.1, 0);
+          seg.rotation.z = -i * 0.05; seg.castShadow = true; tree.add(seg);
+        }
+        const crown = new THREE.Group(); crown.position.set(0.45, 6.7, 0);
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0x0f5c56, roughness: 0.8, flatShading: true });
+        for (let i = 0; i < 7; i++) {
+          const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.7, 3.6, 4), leafMat);
+          leaf.rotation.x = Math.PI * 0.42; leaf.rotation.z = (i / 7) * Math.PI * 2;
+          leaf.position.set(Math.cos((i / 7) * Math.PI * 2) * 1.45, -0.2, Math.sin((i / 7) * Math.PI * 2) * 1.45);
+          crown.add(leaf);
+        }
+        tree.add(crown); scene.add(tree); palmTrees.push(crown);
+      }
+      createPalmTree(-12, -24, 0.4, 1.1);
+      createPalmTree(12, -24, 1.8, 1.05);
+      createPalmTree(-30, 8, 2.5, 1.15);
+      createPalmTree(28, 10, 0.9, 1.05);
+      createPalmTree(-18, 28, 3.1, 1.0);
+      createPalmTree(22, 26, 0.3, 1.05);
+
+      // Golden Fireflies
+      const fireflies = [];
+      const ffMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      for (let i = 0; i < 42; i++) {
+        const ff = new THREE.Mesh(new THREE.SphereGeometry(0.085, 6, 6), ffMat);
+        ff.position.set((Math.random() - 0.5) * 68, 1.0 + Math.random() * 4.5, (Math.random() - 0.5) * 68);
+        ff.userData = { base: ff.position.clone(), phase: Math.random() * Math.PI * 2 };
+        scene.add(ff); fireflies.push(ff);
+      }
+
+      // =========================================================
+      // 6. MASSIVE 26m × 20m × 6.5m GRAND LOVE VILLA (SEAMLESS WALK-IN)
+      // =========================================================
+      const VILLA_X = 0;
+      const VILLA_Z = 14;
+      const VILLA_W = 26;
+      const VILLA_D = 20;
+      const VILLA_H = 6.5;
+
+      const villaGroup = new THREE.Group();
+      villaGroup.position.set(VILLA_X, 0, VILLA_Z);
+      scene.add(villaGroup);
+
+      const marbleTex = createMarbleTexture('#f8fafc', 'rgba(148,163,184,0.24)');
+      const darkMarbleTex = createMarbleTexture('#1e1b2e', 'rgba(253,224,71,0.16)');
+      const woodFloorTex = createWoodTexture('#4c241b', '#2c120d');
+      const wallCreamMat = new THREE.MeshStandardMaterial({ color: 0x3b1f33, roughness: 0.8 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3, metalness: 0.72 });
+      const ironMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.4, metalness: 0.7 });
+
+      // Raised Marble Terrace & Interior Floor
+      const terrace = new THREE.Mesh(new THREE.BoxGeometry(VILLA_W + 4, 0.3, VILLA_D + 12), new THREE.MeshStandardMaterial({ map: marbleTex, roughness: 0.55 }));
+      terrace.position.set(0, 0.12, 1.0); terrace.receiveShadow = true; villaGroup.add(terrace);
+
+      const interiorFloor = new THREE.Mesh(new THREE.BoxGeometry(VILLA_W - 0.4, 0.08, VILLA_D - 0.4), new THREE.MeshStandardMaterial({ map: woodFloorTex, roughness: 0.65 }));
+      interiorFloor.position.set(0, 0.28, 0); interiorFloor.receiveShadow = true; villaGroup.add(interiorFloor);
+
+      // Exterior Courtyard Fence & Auto-Opening Black-and-Gold Main Gate (local z = -14.2)
+      const gateFenceL = new THREE.Mesh(new THREE.BoxGeometry(10.5, 1.6, 0.22), ironMat);
+      gateFenceL.position.set(-7.5, 0.95, -14.2); villaGroup.add(gateFenceL);
+      const gateFenceR = new THREE.Mesh(new THREE.BoxGeometry(10.5, 1.6, 0.22), ironMat);
+      gateFenceR.position.set(7.5, 0.95, -14.2); villaGroup.add(gateFenceR);
+
+      // Gate Pillars + Illuminated "S ♥ T" Arch
+      [-2.4, 2.4].forEach(px => {
+        const pil = new THREE.Mesh(new THREE.BoxGeometry(0.65, 3.8, 0.65), new THREE.MeshStandardMaterial({ map: marbleTex }));
+        pil.position.set(px, 2.0, -14.2); villaGroup.add(pil);
+        createLantern(px, -14.2, villaGroup, 3.9);
+      });
+      const gateArchSign = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.8, 1.15),
+        new THREE.MeshBasicMaterial({ map: createNeonSignTexture('S  ♥  T   GRAND VILLA'), side: THREE.DoubleSide })
+      );
+      gateArchSign.position.set(0, 4.35, -14.2); villaGroup.add(gateArchSign);
+
+      // Auto-Opening Gate Wings
+      const gatePivotL = new THREE.Group(); gatePivotL.position.set(-2.1, 1.2, -14.2);
+      const gateWingL = new THREE.Mesh(new THREE.BoxGeometry(2.05, 2.1, 0.14), ironMat);
+      gateWingL.position.x = 1.02; gatePivotL.add(gateWingL);
+      const gateTrimL = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.16, 0.18), goldMat);
+      gateTrimL.position.set(1.02, 0.95, 0); gatePivotL.add(gateTrimL);
+      villaGroup.add(gatePivotL);
+
+      const gatePivotR = new THREE.Group(); gatePivotR.position.set(2.1, 1.2, -14.2);
+      const gateWingR = new THREE.Mesh(new THREE.BoxGeometry(2.05, 2.1, 0.14), ironMat);
+      gateWingR.position.x = -1.02; gatePivotR.add(gateWingR);
+      const gateTrimR = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.16, 0.18), goldMat);
+      gateTrimR.position.set(-1.02, 0.95, 0); gatePivotR.add(gateTrimR);
+      villaGroup.add(gatePivotR);
+
+      // Courtyard Glowing Fountain & Rose Bushes
+      const fountainBase = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.7, 0.55, 20), new THREE.MeshStandardMaterial({ map: marbleTex }));
+      fountainBase.position.set(-6.5, 0.45, -12.0); villaGroup.add(fountainBase);
+      const fountainWater = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.15, 20), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      fountainWater.position.set(-6.5, 0.72, -12.0); villaGroup.add(fountainWater);
+
+      // Mansion Walls (Left, Right, Back with Patio Opening, Front with Grand Double Doors)
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, VILLA_H, VILLA_D), wallCreamMat);
+      leftWall.position.set(-VILLA_W / 2, VILLA_H / 2 + 0.25, 0); villaGroup.add(leftWall);
+
+      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, VILLA_H, VILLA_D), wallCreamMat);
+      rightWall.position.set(VILLA_W / 2, VILLA_H / 2 + 0.25, 0); villaGroup.add(rightWall);
+
+      // Back Wall with Back Patio Doorway (center 3.6m wide)
+      const backWallL = new THREE.Mesh(new THREE.BoxGeometry(11.2, VILLA_H, 0.35), wallCreamMat);
+      backWallL.position.set(-7.4, VILLA_H / 2 + 0.25, VILLA_D / 2); villaGroup.add(backWallL);
+      const backWallR = new THREE.Mesh(new THREE.BoxGeometry(11.2, VILLA_H, 0.35), wallCreamMat);
+      backWallR.position.set(7.4, VILLA_H / 2 + 0.25, VILLA_D / 2); villaGroup.add(backWallR);
+      const backWallTop = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.5, 0.35), wallCreamMat);
+      backWallTop.position.set(0, 5.5, VILLA_D / 2); villaGroup.add(backWallTop);
+
+      // Auto-Opening Back Glass Patio Doors
+      const glassDoorMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.45, roughness: 0.15, metalness: 0.4 });
+      const backDoorL = new THREE.Mesh(new THREE.BoxGeometry(1.75, 4.0, 0.14), glassDoorMat);
+      backDoorL.position.set(-0.9, 2.3, VILLA_D / 2); villaGroup.add(backDoorL);
+      const backDoorR = new THREE.Mesh(new THREE.BoxGeometry(1.75, 4.0, 0.14), glassDoorMat);
+      backDoorR.position.set(0.9, 2.3, VILLA_D / 2); villaGroup.add(backDoorR);
+
+      // Front Wall (fades partially on cutaway) with Wide Double Doorway
+      const frontWallMat = new THREE.MeshStandardMaterial({ color: 0x3b1f33, roughness: 0.8, transparent: true, opacity: 1 });
+      const frontWallL = new THREE.Mesh(new THREE.BoxGeometry(11.0, VILLA_H, 0.35), frontWallMat);
+      frontWallL.position.set(-7.5, VILLA_H / 2 + 0.25, -VILLA_D / 2); villaGroup.add(frontWallL);
+      const frontWallR = new THREE.Mesh(new THREE.BoxGeometry(11.0, VILLA_H, 0.35), frontWallMat);
+      frontWallR.position.set(7.5, VILLA_H / 2 + 0.25, -VILLA_D / 2); villaGroup.add(frontWallR);
+      const frontWallTop = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.5, 0.35), frontWallMat);
+      frontWallTop.position.set(0, 5.5, -VILLA_D / 2); villaGroup.add(frontWallTop);
+
+      // Auto-Opening Grand Double Glass-and-Teak Front Doors
+      const frontDoorL = new THREE.Mesh(new THREE.BoxGeometry(1.95, 4.0, 0.16), glassDoorMat);
+      frontDoorL.position.set(-0.98, 2.3, -VILLA_D / 2); villaGroup.add(frontDoorL);
+      const frontDoorR = new THREE.Mesh(new THREE.BoxGeometry(1.95, 4.0, 0.16), glassDoorMat);
+      frontDoorR.position.set(0.98, 2.3, -VILLA_D / 2); villaGroup.add(frontDoorR);
+
+      // Grand Cutaway Roof (fades smoothly to transparent when couple steps inside!)
+      const roofMat = new THREE.MeshStandardMaterial({ color: 0x260d33, roughness: 0.7, transparent: true, opacity: 1 });
+      const villaRoof = new THREE.Mesh(new THREE.ConeGeometry(19.5, 5.2, 4), roofMat);
+      villaRoof.position.set(0, VILLA_H + 2.8, 0);
+      villaRoof.rotation.y = Math.PI / 4;
+      villaGroup.add(villaRoof);
+
+      // Golden Chandelier + Interior Warm Lighting
+      const chandelier = new THREE.Group(); chandelier.position.set(0, 5.8, 0);
+      chandelier.add(new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.08, 8, 24), goldMat));
+      const villaLight1 = new THREE.PointLight(0xfef3c7, 1.5, 28);
+      villaLight1.position.set(0, 5.2, 0); villaGroup.add(villaLight1);
+      villaGroup.add(chandelier);
+
+      // --- ROOM A: GRAND HOME CINEMA & LIVING LOUNGE (Left Wall) ---
+      const tvFeatureWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5.2, 9.2), new THREE.MeshStandardMaterial({ map: darkMarbleTex, roughness: 0.4 }));
+      tvFeatureWall.position.set(-12.6, 2.9, -1.5); villaGroup.add(tvFeatureWall);
+
+      // Huge 120-inch Smart Cinema TV
+      const tvGroup = new THREE.Group();
+      tvGroup.position.set(-12.3, 3.1, -1.5);
+      tvGroup.rotation.y = Math.PI / 2;
+      villaGroup.add(tvGroup);
+      tvGroup.add(new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.9, 0.22), new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.25 })));
+      const tvBacklight = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 4.3), new THREE.MeshBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.3 }));
+      tvBacklight.position.z = -0.12; tvGroup.add(tvBacklight);
+      const tvScreenMat = new THREE.MeshBasicMaterial({ map: tvCanvasTex });
+      const tvScreenMesh = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.55), tvScreenMat);
+      tvScreenMesh.position.z = 0.13;
+      tvScreenMesh.userData = { type: 'smartTV' };
+      tvGroup.add(tvScreenMesh);
+
+      // Floor Speakers
+      [-4.2, 4.2].forEach(sx => {
+        const spk = new THREE.Mesh(new THREE.BoxGeometry(0.65, 2.2, 0.65), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+        spk.position.set(sx, -1.7, 0.2); tvGroup.add(spk);
+      });
+
+      // Plush L-Shaped Velvet Sofa & Pink Circular Rug
+      const loungeRug = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 0.06, 36), new THREE.MeshStandardMaterial({ color: 0xe879b0, roughness: 0.9 }));
+      loungeRug.position.set(-7.5, 0.34, -1.5); villaGroup.add(loungeRug);
+
+      const sofaMat = new THREE.MeshStandardMaterial({ color: 0x831843, roughness: 0.72 });
+      const sofaSeat = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.62, 5.2), sofaMat);
+      sofaSeat.position.set(-5.8, 0.62, -1.5); sofaSeat.userData = { type: 'sofa' }; villaGroup.add(sofaSeat);
+      const sofaBack = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1.15, 5.2), sofaMat);
+      sofaBack.position.set(-5.2, 1.15, -1.5); villaGroup.add(sofaBack);
+      const sofaLWing = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.62, 1.4), sofaMat);
+      sofaLWing.position.set(-7.2, 0.62, -3.5); sofaLWing.userData = { type: 'sofa' }; villaGroup.add(sofaLWing);
+
+      // Crackling 3D Fireplace (Front-Left Corner)
+      const fpBody = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.6, 0.9), new THREE.MeshStandardMaterial({ color: 0x26141a }));
+      fpBody.position.set(-8.5, 1.6, -9.2); villaGroup.add(fpBody);
+      const fpFlame = new THREE.Mesh(new THREE.ConeGeometry(0.48, 1.0, 8), new THREE.MeshBasicMaterial({ color: 0xfb923c }));
+      fpFlame.position.set(-8.5, 0.9, -8.8); villaGroup.add(fpFlame);
+
+      // --- ROOM B: LUXURY 5-FRAME PHOTO GALLERY WALL (Back-Left & Back-Right Accent Wall) ---
+      const photoConfigs = [
+        { file: '1000020334.png', caption: 'Panda Mittens Walk 🐾', rotation: 0, zoom: 1.18, pos: [-9.8, 3.3, 9.65], grad: ['#7f1d1d', '#be185d'], emoji: '🐾❤️' },
+        { file: '1000020335.png', caption: '18:20 Night Smile ✨', rotation: -90, zoom: 1.18, pos: [-6.4, 3.3, 9.65], grad: ['#312e81', '#be185d'], emoji: '🌙💑' },
+        { file: '1000020333.png', caption: 'Lost In Your Eyes 💖', rotation: -90, zoom: 1.18, pos: [-3.0, 3.3, 9.65], grad: ['#581c87', '#db2777'], emoji: '💖✨' },
+        { file: '1000020337.png', caption: 'Sweetest Cake Smile 🍰', rotation: 0, zoom: 1.18, pos: [4.2, 3.3, 9.65], grad: ['#881337', '#d97706'], emoji: '🍰😊' },
+        { file: '1000020287.png', caption: 'Forever Together 18:20 ❤️', rotation: 90, zoom: 1.18, pos: [7.6, 3.3, 9.65], grad: ['#1e1b4b', '#9d174d'], emoji: '💑❤️' }
+      ];
+
+      const photoFrameObjects = [];
+      const photoFrameMeshes = [];
+
+      function renderPhotoToCanvas(canvas, img, cfg) {
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        if (img && img.complete && img.naturalWidth > 0) {
+          ctx.save();
+          ctx.translate(W / 2, H / 2);
+          ctx.rotate((cfg.rotation * Math.PI) / 180);
+          const isRot = Math.abs(cfg.rotation % 180) === 90;
+          const tW = isRot ? H : W, tH = isRot ? W : H;
+          const sc = Math.max(tW / img.naturalWidth, tH / img.naturalHeight) * (cfg.zoom || 1.18);
+          ctx.drawImage(img, -(img.naturalWidth * sc) / 2, -(img.naturalHeight * sc) / 2, img.naturalWidth * sc, img.naturalHeight * sc);
+          ctx.restore();
+        } else {
+          const g = ctx.createLinearGradient(0, 0, W, H);
+          g.addColorStop(0, cfg.grad[0]); g.addColorStop(1, cfg.grad[1]);
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#fef3c7'; ctx.textAlign = 'center';
+          ctx.font = '78px serif'; ctx.fillText(cfg.emoji, W / 2, H * 0.42);
+          ctx.font = 'bold 28px Georgia, serif'; ctx.fillText(cfg.caption, W / 2, H * 0.58);
+          ctx.font = '18px Inter, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          ctx.fillText('Siddhartha ❤️ Tandra', W / 2, H * 0.69);
+        }
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.72)'; ctx.lineWidth = 10; ctx.strokeRect(5, 5, W - 10, H - 10);
+      }
+
+      photoConfigs.forEach((cfg, idx) => {
+        const fGroup = new THREE.Group();
+        fGroup.position.set(...cfg.pos);
+        fGroup.rotation.y = Math.PI; // face into room
+
+        const border = new THREE.Mesh(new THREE.BoxGeometry(2.55, 3.15, 0.16), goldMat);
+        fGroup.add(border);
+
+        const c = document.createElement('canvas'); c.width = 512; c.height = 640;
+        const tex = new THREE.CanvasTexture(c);
+        const photoMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.25, 2.85), new THREE.MeshBasicMaterial({ map: tex }));
+        photoMesh.position.z = 0.1;
+        photoMesh.userData = { type: 'photoFrame', index: idx };
+        fGroup.add(photoMesh);
+
+        // Overhead museum spotlight glow
+        const spot = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 0.28, 8), goldMat);
+        spot.position.set(0, 1.85, 0.45); spot.rotation.x = 0.5; fGroup.add(spot);
+
+        villaGroup.add(fGroup);
+        photoFrameMeshes.push(photoMesh);
+
+        const img = new Image();
+        photoFrameObjects.push({ cfg, canvas: c, texture: tex, img });
+        const saved = localStorage.getItem('st_grand_photo_' + idx);
+        img.onload = () => { renderPhotoToCanvas(c, img, cfg); tex.needsUpdate = true; };
+        img.onerror = () => { renderPhotoToCanvas(c, null, cfg); tex.needsUpdate = true; };
+        img.src = saved || cfg.file;
+      });
+
+      // --- ROOM C: COZY ROMANTIC BEDROOM SUITE (Right Wing) ---
+      const bedGroup = new THREE.Group();
+      bedGroup.position.set(8.8, 0.3, -3.5);
+      villaGroup.add(bedGroup);
+      const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.65, 5.0), new THREE.MeshStandardMaterial({ color: 0x3b1824 }));
+      bedFrame.position.y = 0.35; bedGroup.add(bedFrame);
+      const mattress = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.45, 4.7), new THREE.MeshStandardMaterial({ color: 0xfdf2f8 }));
+      mattress.position.y = 0.85; mattress.userData = { type: 'bed' }; bedGroup.add(mattress);
+      const blanket = new THREE.Mesh(new THREE.BoxGeometry(4.15, 0.18, 3.0), new THREE.MeshStandardMaterial({ color: 0xbe185d }));
+      blanket.position.set(0, 1.05, 0.8); bedGroup.add(blanket);
+      // 4 Canopy Posts + Sheer Top
+      [[-2.05, -2.35], [2.05, -2.35], [-2.05, 2.35], [2.05, 2.35]].forEach(p => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4.0, 8), goldMat);
+        post.position.set(p[0], 2.0, p[1]); bedGroup.add(post);
+      });
+      const canopyTop = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.12, 4.9), new THREE.MeshBasicMaterial({ color: 0xfce7f3, transparent: true, opacity: 0.45 }));
+      canopyTop.position.y = 4.0; bedGroup.add(canopyTop);
+
+      // --- ROOM D: CELEBRATION DINING & 2027 CAKE CORNER (Center-Right) ---
+      const diningGroup = new THREE.Group();
+      diningGroup.position.set(4.0, 0.3, 4.0);
+      villaGroup.add(diningGroup);
+      const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.14, 24), new THREE.MeshStandardMaterial({ map: marbleTex }));
+      tableTop.position.y = 1.05; diningGroup.add(tableTop);
+      const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.35, 1.05, 12), goldMat);
+      tableLeg.position.y = 0.52; diningGroup.add(tableLeg);
+      // 3D "Happy 2027" Cake
+      const cakeTier1 = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.58, 0.35, 18), new THREE.MeshStandardMaterial({ color: 0xfce7f3 }));
+      cakeTier1.position.y = 1.3; diningGroup.add(cakeTier1);
+      const cakeTier2 = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.38, 0.28, 18), new THREE.MeshStandardMaterial({ color: 0xf472b6 }));
+      cakeTier2.position.y = 1.6; diningGroup.add(cakeTier2);
+      const candleFlame = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      candleFlame.position.y = 1.95; diningGroup.add(candleFlame);
+
+      // --- ROOM E: INDOOR GLOWING LED DANCE FLOOR (Center) ---
+      const danceTiles = [];
+      const danceColors = [0xf472b6, 0x38bdf8, 0xfde047, 0xc084fc, 0x34d399];
+      for (let gx = -2; gx <= 1; gx++) {
+        for (let gz = -1; gz <= 2; gz++) {
+          const tile = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.15, 1.15),
+            new THREE.MeshBasicMaterial({ color: danceColors[(gx + gz + 8) % danceColors.length], transparent: true, opacity: 0.42 })
+          );
+          tile.rotation.x = -Math.PI / 2;
+          tile.position.set(gx * 1.22 + 0.6, 0.34, gz * 1.22 + 1.5);
+          villaGroup.add(tile);
+          danceTiles.push(tile);
+        }
+      }
+
+      // --- ROOM F: BACK PATIO & PRIVATE HEART SWIMMING POOL (local z = +14.5) ---
+      const heartShape = new THREE.Shape();
+      heartShape.moveTo(0, 1.2);
+      heartShape.bezierCurveTo(0, 1.2, -1.8, 3.2, -3.4, 1.2);
+      heartShape.bezierCurveTo(-4.8, -0.6, -2.2, -2.8, 0, -4.0);
+      heartShape.bezierCurveTo(2.2, -2.8, 4.8, -0.6, 3.4, 1.2);
+      heartShape.bezierCurveTo(1.8, 3.2, 0, 1.2, 0, 1.2);
+      const heartPool = new THREE.Mesh(
+        new THREE.ShapeGeometry(heartShape),
+        new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.85, side: THREE.DoubleSide })
+      );
+      heartPool.rotation.x = -Math.PI / 2;
+      heartPool.position.set(0, 0.32, 14.5);
+      villaGroup.add(heartPool);
+
+      // =========================================================
+      // 7. WALKABLE ROYAL 2027 CRUISE SHIP & PIER (East)
+      // =========================================================
+      const pierGroup = new THREE.Group();
+      pierGroup.position.set(36, 0.2, -2);
+      scene.add(pierGroup);
+      const pierMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
+      for (let i = 0; i < 12; i++) {
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.2, 3.8), pierMat);
+        plank.position.set(i * 1.0, i > 7 ? (i - 7) * 0.35 : 0, 0);
+        pierGroup.add(plank);
+      }
+      createLantern(2, -1.6, pierGroup, 0.1); createLantern(2, 1.6, pierGroup, 0.1);
+      createLantern(7, -1.6, pierGroup, 0.1); createLantern(7, 1.6, pierGroup, 0.1);
+
+      const cruiseGroup = new THREE.Group();
+      const CRUISE_DOCK_X = 54.5;
+      const CRUISE_DOCK_Z = -2;
+      cruiseGroup.position.set(CRUISE_DOCK_X, 0.3, CRUISE_DOCK_Z);
+      scene.add(cruiseGroup);
+
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(14, 2.8, 28), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 }));
+      hull.position.y = 0.5; cruiseGroup.add(hull);
+      const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(14.15, 0.38, 28.15), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+      goldTrim.position.y = 1.5; cruiseGroup.add(goldTrim);
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(13.2, 0.2, 27), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 }));
+      deck.position.y = 1.9; cruiseGroup.add(deck);
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(9.6, 3.8, 8.2), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 }));
+      bridge.position.set(0, 3.8, -7.2); cruiseGroup.add(bridge);
+      const cruiseSign = new THREE.Mesh(
+        new THREE.PlaneGeometry(9.4, 2.3),
+        new THREE.MeshBasicMaterial({ map: createNeonSignTexture('2027 ROYAL CRUISE') })
+      );
+      cruiseSign.position.set(0, 6.8, -3.0); cruiseGroup.add(cruiseSign);
+
+      // =========================================================
+      // 8. FLYABLE FREE-ROAM HOT AIR BALLOON (South-West Launchpad)
+      // =========================================================
+      const BALLOON_HOME = new THREE.Vector3(-24, 0, 16);
+      const balloonPad = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 4.0, 0.18, 24), new THREE.MeshStandardMaterial({ color: 0x3b175c }));
+      balloonPad.position.set(BALLOON_HOME.x, 0.09, BALLOON_HOME.z); scene.add(balloonPad);
+
+      const balloonGroup = new THREE.Group();
+      balloonGroup.position.copy(BALLOON_HOME); scene.add(balloonGroup);
+      const basket = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.35, 2.1), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+      basket.position.y = 0.72; balloonGroup.add(basket);
+      const burnerFlame = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.9, 8), new THREE.MeshBasicMaterial({ color: 0xfb923c }));
+      burnerFlame.position.y = 2.5; balloonGroup.add(burnerFlame);
+      const envelope = new THREE.Mesh(new THREE.SphereGeometry(3.7, 24, 24), new THREE.MeshStandardMaterial({ color: 0xdb2777, emissive: 0x4c0519, roughness: 0.45 }));
+      envelope.scale.set(1, 1.25, 1); envelope.position.y = 6.9; balloonGroup.add(envelope);
+      const balloonBand = new THREE.Mesh(new THREE.TorusGeometry(3.68, 0.22, 8, 32), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+      balloonBand.rotation.x = Math.PI / 2; balloonBand.position.y = 6.9; balloonGroup.add(balloonBand);
+
+      // =========================================================
+      // 9. ALL OTHER ICONIC ATTRACTIONS (2027 ARCH, FERRIS, LANTERN, WATERFALL, BONFIRE)
+      // =========================================================
+      // (A) 2027 New Year Arch (North)
+      const archGroup = new THREE.Group(); archGroup.position.set(0, 0, -26); scene.add(archGroup);
+      const archRing = new THREE.Mesh(new THREE.TorusGeometry(5.2, 0.14, 10, 48, Math.PI), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      archRing.position.y = 0.2; archGroup.add(archRing);
+      const sCan = document.createElement('canvas'); sCan.width = 1024; sCan.height = 320;
+      const sCtx = sCan.getContext('2d');
+      sCtx.shadowColor = '#fef08a'; sCtx.shadowBlur = 32; sCtx.fillStyle = '#ffffff';
+      sCtx.font = 'bold 215px Inter, sans-serif'; sCtx.textAlign = 'center'; sCtx.textBaseline = 'middle';
+      sCtx.fillText('2 0 2 7', 512, 165);
+      sCtx.shadowColor = '#f43f5e'; sCtx.fillStyle = '#f43f5e'; sCtx.font = '96px serif'; sCtx.fillText('♥', 402, 165);
+      const sign2027 = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 2.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sCan), transparent: true, side: THREE.DoubleSide }));
+      sign2027.position.set(0, 1.7, 0.2); archGroup.add(sign2027);
+
+      // (B) Neon Sky Swing (Ferris Wheel) (West)
+      const ferrisGroup = new THREE.Group(); ferrisGroup.position.set(-28, 0, -4); ferrisGroup.rotation.y = Math.PI * 0.42; scene.add(ferrisGroup);
+      const legMat = new THREE.MeshStandardMaterial({ color: 0x7c3aed, roughness: 0.35, metalness: 0.3 });
+      const leg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 10.5, 10), legMat);
+      leg1.position.set(-1.6, 5.0, -1.6); leg1.rotation.z = -0.18; ferrisGroup.add(leg1);
+      const leg2 = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 10.5, 10), legMat);
+      leg2.position.set(1.6, 5.0, -1.6); leg2.rotation.z = 0.18; ferrisGroup.add(leg2);
+      const wheelPivot = new THREE.Group(); wheelPivot.position.set(0, 9.6, 0); ferrisGroup.add(wheelPivot);
+      wheelPivot.add(new THREE.Mesh(new THREE.TorusGeometry(6.8, 0.15, 10, 48), new THREE.MeshBasicMaterial({ color: 0xf472b6 })));
+      wheelPivot.add(new THREE.Mesh(new THREE.TorusGeometry(4.6, 0.12, 10, 40), new THREE.MeshBasicMaterial({ color: 0xfde047 })));
+      const gondolas = [];
+      for (let i = 0; i < 8; i++) {
+        const ang = (i / 8) * Math.PI * 2;
+        const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 13.6, 6), new THREE.MeshBasicMaterial({ color: 0xe9d5ff }));
+        spoke.rotation.z = ang; wheelPivot.add(spoke);
+        const gPivot = new THREE.Group(); gPivot.position.set(Math.cos(ang) * 6.8, Math.sin(ang) * 6.8, 0);
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.2, 1.4), new THREE.MeshStandardMaterial({ color: 0x8b5cf6 }));
+        cabin.position.y = -0.6; gPivot.add(cabin); wheelPivot.add(gPivot); gondolas.push(gPivot);
+      }
+
+      // (C) Crystal Waterfall & Heart Arch Bridge (North-West)
+      const wfGroup = new THREE.Group(); wfGroup.position.set(-22, 0, -22); wfGroup.rotation.y = Math.PI * 0.25; scene.add(wfGroup);
+      const cliff = new THREE.Mesh(new THREE.DodecahedronGeometry(5.2, 1), new THREE.MeshStandardMaterial({ color: 0x2e1f47, flatShading: true }));
+      cliff.position.set(0, 3.8, -2.5); cliff.scale.set(1.3, 1.4, 0.9); wfGroup.add(cliff);
+      const waterFallStream = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 7.2), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
+      waterFallStream.position.set(0, 3.5, 0.6); wfGroup.add(waterFallStream);
+      const lagoon = new THREE.Mesh(new THREE.CircleGeometry(4.8, 24), new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.78 }));
+      lagoon.rotation.x = -Math.PI / 2; lagoon.position.set(0, 0.08, 3.8); wfGroup.add(lagoon);
+      const heartBridgeArch = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.1, 8, 32, Math.PI), new THREE.MeshBasicMaterial({ color: 0xf472b6 }));
+      heartBridgeArch.position.set(0, 0.1, 5.4); wfGroup.add(heartBridgeArch);
+
+      // (D) Wish Lantern Pier (North-East)
+      const lanternPier = new THREE.Group(); lanternPier.position.set(22, 0.15, -22); lanternPier.rotation.y = -0.65; scene.add(lanternPier);
+      for (let i = 0; i < 6; i++) {
+        const pl = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.18, 0.9), pierMat);
+        pl.position.set(0, 0, -i * 1.0); lanternPier.add(pl);
+      }
+      createLantern(-1.2, -4.8, lanternPier, 0.1); createLantern(1.2, -4.8, lanternPier, 0.1);
+
+      // (E) Beach Bonfire & Stargazing Lounge (East-South)
+      const bonfireGroup = new THREE.Group(); bonfireGroup.position.set(24, 0, 18); scene.add(bonfireGroup);
+      const fireCore = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.45, 8), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+      fireCore.position.y = 0.75; bonfireGroup.add(fireCore);
+      const fireLight = new THREE.PointLight(0xfb923c, 1.5, 14); fireLight.position.set(0, 1.4, 0); bonfireGroup.add(fireLight);
+
+      // =========================================================
+      // 10. CUTE 3D COUPLE (SIDDHARTHA & TANDRA)
+      // =========================================================
+      const coupleGroup = new THREE.Group();
+      coupleGroup.position.set(0, 0, -4);
+      scene.add(coupleGroup);
+
+      function buildCharacter(isSiddhartha) {
+        const char = new THREE.Group();
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0xf4c2a1, roughness: 0.6 });
+        const hairMat = new THREE.MeshStandardMaterial({ color: 0x140e17, roughness: 0.85 });
+        const shoeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 });
+        const legMat = new THREE.MeshStandardMaterial({ color: isSiddhartha ? 0x18181b : 0xf4c2a1, roughness: 0.7 });
+
+        const leftLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.55, 10), legMat);
+        leftLeg.position.set(-0.14, 0.35, 0); char.add(leftLeg);
+        const rightLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.55, 10), legMat);
+        rightLeg.position.set(0.14, 0.35, 0); char.add(rightLeg);
+
+        const lShoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.32), shoeMat);
+        lShoe.position.set(-0.14, 0.08, 0.04); char.add(lShoe);
+        const rShoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.32), shoeMat);
+        rShoe.position.set(0.14, 0.08, 0.04); char.add(rShoe);
+
+        if (isSiddhartha) {
+          const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.78, 14), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.55 }));
+          torso.position.y = 0.96; char.add(torso);
+        } else {
+          const dress = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.94, 16), new THREE.MeshStandardMaterial({ color: 0xf3e8ff, roughness: 0.55 }));
+          dress.position.y = 0.94; char.add(dress);
+        }
+
+        const armMat = new THREE.MeshStandardMaterial({ color: isSiddhartha ? 0x94a3b8 : 0xf3e8ff, roughness: 0.6 });
+        const lArm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.52, 8), armMat);
+        lArm.position.set(-0.34, 0.96, 0); lArm.rotation.z = 0.22; char.add(lArm);
+        const rArm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.52, 8), armMat);
+        rArm.position.set(0.34, 0.96, 0); rArm.rotation.z = -0.22; char.add(rArm);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 18), skinMat);
+        head.position.y = 1.66; char.add(head);
+
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+        const lEye = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), eyeMat);
+        lEye.position.set(-0.14, 1.68, 0.38); char.add(lEye);
+        const rEye = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), eyeMat);
+        rEye.position.set(0.14, 1.68, 0.38); char.add(rEye);
+
+        if (isSiddhartha) {
+          [[0, 2.02, 0], [-0.25, 1.96, 0.12], [0.25, 1.96, 0.12], [-0.28, 1.92, -0.15], [0.28, 1.92, -0.15], [0, 1.98, -0.26]].forEach(p => {
+            const c = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 10), hairMat);
+            c.position.set(...p); char.add(c);
+          });
+        } else {
+          const topHair = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 16), hairMat);
+          topHair.position.set(0, 1.72, -0.05); char.add(topHair);
+          const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.05, 0.36), hairMat);
+          backHair.position.set(0, 1.25, -0.26); char.add(backHair);
+          const bowMat = new THREE.MeshBasicMaterial({ color: 0xf472b6 });
+          const bowL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.24, 4), bowMat);
+          bowL.position.set(-0.14, 1.65, -0.46); bowL.rotation.z = Math.PI / 2; char.add(bowL);
+          const bowR = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.24, 4), bowMat);
+          bowR.position.set(0.14, 1.65, -0.46); bowR.rotation.z = -Math.PI / 2; char.add(bowR);
+        }
+
+        char.userData = { leftLeg, rightLeg, lEye, rEye };
+        return char;
+      }
+
+      const siddhartha = buildCharacter(true); siddhartha.position.x = -0.38; coupleGroup.add(siddhartha);
+      const tandra = buildCharacter(false); tandra.position.x = 0.38; coupleGroup.add(tandra);
+
+      const proposalRose = new THREE.Group();
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.45, 6), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+      stem.position.y = 0.22; proposalRose.add(stem);
+      const bud = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+      bud.position.y = 0.48; proposalRose.add(bud);
+      proposalRose.position.set(0, 0.75, 0.15); proposalRose.visible = false;
+      coupleGroup.add(proposalRose);
+
+      // =========================================================
+      // 11. GRAND SKYSHOT FIREWORKS, CONFETTI, HEARTS & LANTERNS
+      // =========================================================
+      const floatingHearts = [];
+      function spawnCoupleHeart(color = 0xf472b6) {
+        const heart = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95 }));
+        heart.position.set(coupleGroup.position.x + (Math.random() - 0.5) * 1.2, coupleGroup.position.y + 1.9, coupleGroup.position.z + (Math.random() - 0.5) * 0.8);
+        scene.add(heart);
+        floatingHearts.push({ mesh: heart, life: 1.0, vy: 0.025 + Math.random() * 0.02 });
+      }
+
+      function spawnCakeConfetti() {
+        playCelebrationFanfare();
+        const cols = [0xf472b6, 0xfde047, 0x38bdf8, 0x34d399, 0xc084fc];
+        for (let i = 0; i < 36; i++) {
+          const c = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.04), new THREE.MeshBasicMaterial({ color: cols[i % cols.length], transparent: true, opacity: 1 }));
+          c.position.set(VILLA_X + 4.0 + (Math.random() - 0.5) * 3, 2.5 + Math.random() * 2, VILLA_Z + 4.0 + (Math.random() - 0.5) * 3);
+          scene.add(c);
+          floatingHearts.push({ mesh: c, life: 1.5, vy: 0.015 + Math.random() * 0.02 });
+        }
+        showToast('🎂 Happy New Year 2027! Cake Cut & Celebrated! 🎉');
+      }
+
+      const risingRockets = [];
+      const fireworkBursts = [];
+
+      function launchSkyshot(originX, originZ, style = 'random') {
+        playFireworkLaunchSound();
+        const styles = ['sphere', 'heart', 'willow', 'ring'];
+        const chosen = style === 'random' ? styles[Math.floor(Math.random() * styles.length)] : style;
+        const colors = [0xf472b6, 0x38bdf8, 0xfde047, 0xc084fc, 0xfb7185, 0x34d399];
+        const col = chosen === 'heart' ? 0xf43f5e : (chosen === 'willow' ? 0xfde047 : colors[Math.floor(Math.random() * colors.length)]);
+
+        const sx = originX !== undefined ? originX : coupleGroup.position.x + (Math.random() - 0.5) * 32;
+        const sz = originZ !== undefined ? originZ : coupleGroup.position.z - 16 + (Math.random() - 0.5) * 24;
+        const targetY = 20 + Math.random() * 14;
+
+        const rocket = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef9c3 }));
+        rocket.position.set(sx, 1.5, sz);
+        scene.add(rocket);
+        risingRockets.push({ mesh: rocket, targetY, col, style: chosen, vy: 0.62 + Math.random() * 0.22 });
+      }
+
+      function explodeFirework(x, y, z, col, style) {
+        playFireworkBoomSound();
+        fireworkFlashLight.position.set(x, y, z);
+        fireworkFlashLight.color.setHex(col);
+        fireworkFlashLight.intensity = 4.2;
+
+        const particles = [];
+        const count = style === 'heart' ? 48 : 44;
+        for (let i = 0; i < count; i++) {
+          const p = new THREE.Mesh(
+            new THREE.SphereGeometry(style === 'willow' ? 0.15 : 0.19, 6, 6),
+            new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 1 })
+          );
+          p.position.set(x, y, z);
+          if (style === 'heart') {
+            const a = (i / count) * Math.PI * 2;
+            p.userData = {
+              vx: 0.019 * (16 * Math.pow(Math.sin(a), 3)),
+              vy: 0.019 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)),
+              vz: (Math.random() - 0.5) * 0.05,
+              grav: 0.0018
+            };
+          } else if (style === 'ring') {
+            const a = (i / count) * Math.PI * 2;
+            const sp = i % 2 === 0 ? 0.34 : 0.2;
+            p.userData = { vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz: (Math.random() - 0.5) * 0.06, grav: 0.0022 };
+          } else {
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos(2 * Math.random() - 1);
+            const sp = (style === 'willow' ? 0.14 : 0.2) + Math.random() * 0.26;
+            p.userData = {
+              vx: Math.sin(phi) * Math.cos(theta) * sp,
+              vy: Math.cos(phi) * sp,
+              vz: Math.sin(phi) * Math.sin(theta) * sp,
+              grav: style === 'willow' ? 0.0044 : 0.0026
+            };
+          }
+          scene.add(p); particles.push(p);
+        }
+        fireworkBursts.push({ particles, life: 1.0 });
+      }
+
+      function launchGrandSkyshotShow() {
+        showToast('🎆 Launching Grand 2027 Skyshot Fireworks Show!');
+        const seq = ['sphere', 'heart', 'willow', 'ring', 'heart', 'willow', 'sphere', 'heart'];
+        seq.forEach((st, idx) => {
+          setTimeout(() => {
+            const ox = (state.mode === 'cruise' ? cruiseGroup.position.x : coupleGroup.position.x) + (Math.random() - 0.5) * 28;
+            const oz = (state.mode === 'cruise' ? cruiseGroup.position.z : coupleGroup.position.z) + (Math.random() - 0.5) * 28;
+            launchSkyshot(ox, oz, st);
+          }, idx * 450);
+        });
+      }
+
+      const releasedLanterns = [];
+      function spawnSkyLantern(wishText) {
+        const lan = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.34, 0.24, 0.68, 10),
+          new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.92 })
+        );
+        lan.position.set(coupleGroup.position.x, coupleGroup.position.y + 1.8, coupleGroup.position.z);
+        scene.add(lan);
+        releasedLanterns.push({ mesh: lan, vx: (Math.random() - 0.5) * 0.015, vy: 0.035, vz: -0.012 });
+        playSparkleChime();
+        showToast(`🏮 Wish released: "${wishText || 'Forever 2027 ❤️'}"`);
+      }
+
+      // =========================================================
+      // 12. 4 SKY & MOOD SWITCHER PRESETS
+      // =========================================================
+      const skyMoods = [
+        { name: 'Aurora', icon: '🌌', bg: 0x09051a, fog: 0x0d0724, amb: 0xa78bfa, aurora: true, snow: false },
+        { name: 'Sunset', icon: '🌅', bg: 0x3b1230, fog: 0x4a1936, amb: 0xfdba74, aurora: false, snow: false },
+        { name: 'Starlight', icon: '✨', bg: 0x07060d, fog: 0x100e18, amb: 0xfde68a, aurora: false, snow: false },
+        { name: 'Snowfall', icon: '❄️', bg: 0x0c1328, fog: 0x111a36, amb: 0xbae6fd, aurora: true, snow: true }
+      ];
+
+      function applySkyMood() {
+        const m = skyMoods[state.skyMoodIdx];
+        document.getElementById('sky-mood-icon').textContent = m.icon;
+        document.getElementById('sky-mood-label').textContent = m.name;
+        scene.background.setHex(m.bg);
+        scene.fog.color.setHex(m.fog);
+        ambientLight.color.setHex(m.amb);
+        auroraGroup.visible = m.aurora;
+        snowPoints.visible = m.snow;
+      }
+
+      document.getElementById('sky-mood-btn').addEventListener('click', () => {
+        state.skyMoodIdx = (state.skyMoodIdx + 1) % skyMoods.length;
+        applySkyMood();
+        showToast(`Sky Mood: ${skyMoods[state.skyMoodIdx].icon} ${skyMoods[state.skyMoodIdx].name}`);
+      });
+
+      // =========================================================
+      // 13. TOAST, CONTEXTUAL ACTION BAR & MODES
+      // =========================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast-msg');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2900);
+      }
+
+      function boardCruiseShip() {
+        state.mode = 'cruise';
+        coupleGroup.position.set(cruiseGroup.position.x, cruiseGroup.position.y + 1.95, cruiseGroup.position.z + 3);
+        state.cameraDist = 12;
+        showToast('🚢 Welcome aboard the 2027 Royal Cruise Ship!');
+        renderContextButtons();
+      }
+
+      function exitCruiseShip() {
+        state.mode = 'island';
+        state.isSailing = false;
+        cruiseGroup.position.set(CRUISE_DOCK_X, 0.3, CRUISE_DOCK_Z);
+        cruiseGroup.rotation.y = 0;
+        coupleGroup.position.set(34.5, 0, -2);
+        state.cameraDist = 9.2;
+        renderContextButtons();
+      }
+
+      function boardBalloon() {
+        state.mode = 'balloon';
+        state.balloonAutoTour = false;
+        state.cameraDist = 13.5;
+        showToast('🎈 Steer 360° with Joystick & use ▲ Rise / ▼ Lower!');
+        renderContextButtons();
+      }
+
+      function landBalloon() {
+        state.mode = 'island';
+        state.balloonAutoTour = false;
+        balloonGroup.position.copy(BALLOON_HOME);
+        coupleGroup.position.set(BALLOON_HOME.x + 3.5, 0, BALLOON_HOME.z - 3.5);
+        state.cameraDist = 9.2;
+        showToast('🎈 Landed safely at the launchpad!');
+        renderContextButtons();
+      }
+
+      const contextBar = document.getElementById('context-bar');
+      function renderContextButtons() {
+        contextBar.innerHTML = '';
+        const addBtn = (text, styleClass, onClick, onDown, onUp) => {
+          const b = document.createElement('button');
+          b.className = styleClass + ' pointer-events-auto px-3.5 py-2 rounded-full text-xs sm:text-sm shadow-xl';
+          b.textContent = text;
+          if (onClick) b.addEventListener('click', onClick);
+          if (onDown) {
+            b.addEventListener('mousedown', onDown);
+            b.addEventListener('touchstart', e => { e.preventDefault(); onDown(); }, { passive: false });
+          }
+          if (onUp) {
+            b.addEventListener('mouseup', onUp); b.addEventListener('mouseleave', onUp); b.addEventListener('touchend', onUp);
+          }
+          contextBar.appendChild(b);
+        };
+
+        if (state.mode === 'ferris') {
+          addBtn('Exit Swing', 'pink-action-pill', () => { state.mode = 'island'; coupleGroup.position.set(-22, 0, -4); state.cameraDist = 9.2; renderContextButtons(); });
+          return;
+        }
+        if (state.mode === 'balloon') {
+          addBtn('▲ Rise', 'gold-pill', null, () => { state.balloonAltInput = 1; }, () => { state.balloonAltInput = 0; });
+          addBtn('▼ Lower', 'glass-pill', null, () => { state.balloonAltInput = -1; }, () => { state.balloonAltInput = 0; });
+          addBtn(state.balloonAutoTour ? '⏸ Stop Tour' : '✨ Auto Scenic Tour', 'pink-action-pill', () => {
+            state.balloonAutoTour = !state.balloonAutoTour; renderContextButtons();
+          });
+          addBtn('🎆 Skyshot', 'gold-pill', launchGrandSkyshotShow);
+          addBtn('Land Balloon', 'glass-pill', landBalloon);
+          return;
+        }
+        if (state.mode === 'cruise') {
+          addBtn(state.isSailing ? '⚓ Anchor Ship' : '🌊 Sail Cruise Around Island', 'glass-pill', () => {
+            state.isSailing = !state.isSailing; renderContextButtons();
+          });
+          addBtn('🎆 Launch Grand Skyshot Show', 'pink-action-pill', launchGrandSkyshotShow);
+          addBtn('Return to Pier', 'glass-pill', exitCruiseShip);
+          return;
+        }
+
+        if (state.insideVilla) {
+          addBtn('📺 Smart Cinema TV', 'pink-action-pill', () => document.getElementById('tv-modal').classList.remove('hidden'));
+          addBtn('🖼️ Photo Wall', 'gold-pill', openPhotoManager);
+          addBtn('🎂 Cut 2027 Cake', 'glass-pill', spawnCakeConfetti);
+          addBtn(state.partyLights ? '💡 Party Lights: ON' : '🪩 Party Lights', 'glass-pill', () => {
+            state.partyLights = !state.partyLights; renderContextButtons();
+            showToast(state.partyLights ? '🪩 Indoor LED Dance Floor Party Mode ON!' : '💡 Cozy Villa Lighting restored');
+          });
+          return;
+        }
+
+        if (state.nearZone === 'arch') addBtn('💌 Read 2027 Letter', 'pink-action-pill', openLetterModal);
+        else if (state.nearZone === 'ferris') addBtn('🎡 Ride Ferris Wheel', 'pink-action-pill', () => { state.mode = 'ferris'; state.action = 'sit'; state.cameraDist = 12.5; renderContextButtons(); });
+        else if (state.nearZone === 'cruise') addBtn('🚢 Board Cruise Ship', 'pink-action-pill', boardCruiseShip);
+        else if (state.nearZone === 'balloon') addBtn('🎈 Fly Hot Air Balloon', 'pink-action-pill', boardBalloon);
+        else if (state.nearZone === 'lantern') addBtn('🏮 Release Wish Lantern', 'gold-pill', () => document.getElementById('wish-modal').classList.remove('hidden'));
+        else if (state.nearZone === 'bonfire') addBtn('🔥 Sit & Stargaze', 'gold-pill', () => { setAction('sit'); showToast('🔥 Cozy stargazing by the bonfire!'); });
+      }
+
+      // =========================================================
+      // 14. JOYSTICK, KEYBOARD, ORBIT, PINCH-ZOOM & RAYCASTER
+      // =========================================================
+      const joyZone = document.getElementById('joystick-zone');
+      const joyKnob = document.getElementById('joystick-knob');
+      let joyCenter = { x: 0, y: 0 };
+
+      function handleJoyStart(x, y) {
+        const rect = joyZone.getBoundingClientRect();
+        joyCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        state.joystick.active = true; handleJoyMove(x, y);
+      }
+      function handleJoyMove(x, y) {
+        if (!state.joystick.active) return;
+        const maxR = 40; let dx = x - joyCenter.x, dy = y - joyCenter.y;
+        const d = Math.hypot(dx, dy); if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        state.joystick.x = dx / maxR; state.joystick.y = dy / maxR;
+      }
+      function handleJoyEnd() {
+        state.joystick.active = false; state.joystick.x = 0; state.joystick.y = 0;
+        joyKnob.style.transform = 'translate(0px, 0px)';
+      }
+
+      joyZone.addEventListener('touchstart', e => { e.preventDefault(); handleJoyStart(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+      window.addEventListener('touchmove', e => { if (state.joystick.active) handleJoyMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+      window.addEventListener('touchend', () => { if (state.joystick.active) handleJoyEnd(); });
+      joyZone.addEventListener('mousedown', e => handleJoyStart(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => { if (state.joystick.active) handleJoyMove(e.clientX, e.clientY); });
+      window.addEventListener('mouseup', () => { if (state.joystick.active) handleJoyEnd(); });
+
+      window.addEventListener('keydown', e => { state.keys[e.key.toLowerCase()] = true; });
+      window.addEventListener('keyup', e => { state.keys[e.key.toLowerCase()] = false; });
+
+      let isDraggingCam = false, dragStart = { x: 0, y: 0 }, dragMoved = 0, pinchDist = 0;
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+
+      renderer.domElement.addEventListener('wheel', e => {
+        state.cameraDist = Math.max(5.0, Math.min(26, state.cameraDist + e.deltaY * 0.005));
+      }, { passive: true });
+
+      function onCamDown(x, y) { isDraggingCam = true; dragStart = { x, y }; dragMoved = 0; }
+      function onCamMove(x, y) {
+        if (!isDraggingCam) return;
+        const dx = x - dragStart.x, dy = y - dragStart.y;
+        dragMoved += Math.abs(dx) + Math.abs(dy); dragStart = { x, y };
+        state.cameraYaw -= dx * 0.007;
+        state.cameraPitch = Math.max(0.12, Math.min(1.15, state.cameraPitch + dy * 0.005));
+      }
+      function onCamUp(x, y) {
+        if (!isDraggingCam) return; isDraggingCam = false;
+        if (dragMoved < 10) {
+          pointer.x = (x / window.innerWidth) * 2 - 1; pointer.y = -(y / window.innerHeight) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects([...photoFrameMeshes, tvScreenMesh, sofaSeat, sofaLWing, mattress]);
+          if (hits.length > 0) {
+            const u = hits[0].object.userData;
+            if (u.type === 'photoFrame') openLightbox(u.index);
+            else if (u.type === 'smartTV') document.getElementById('tv-modal').classList.remove('hidden');
+            else if (u.type === 'sofa') {
+              coupleGroup.position.set(VILLA_X - 5.8, 0.52, VILLA_Z - 1.5);
+              coupleGroup.rotation.y = -Math.PI / 2; setAction('sit');
+              showToast('🛋️ Relaxing on the velvet cinema sofa!');
+            } else if (u.type === 'bed') {
+              coupleGroup.position.set(VILLA_X + 8.8, 0.95, VILLA_Z - 3.5);
+              coupleGroup.rotation.y = Math.PI; setAction('sit');
+              showToast('🛏️ Cozying up in the Romantic Bedroom Suite!');
+            }
+          }
+        }
+      }
+
+      renderer.domElement.addEventListener('mousedown', e => onCamDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => onCamMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', e => onCamUp(e.clientX, e.clientY));
+      renderer.domElement.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+          pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          isDraggingCam = false;
+        } else if (e.touches.length === 1) onCamDown(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      renderer.domElement.addEventListener('touchmove', e => {
+        if (e.touches.length === 2) {
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          state.cameraDist = Math.max(5.0, Math.min(26, state.cameraDist - (d - pinchDist) * 0.028));
+          pinchDist = d;
+        } else if (e.touches.length === 1 && !state.joystick.active) onCamMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      renderer.domElement.addEventListener('touchend', e => {
+        if (e.changedTouches.length > 0 && isDraggingCam) onCamUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+      });
+
+      // =========================================================
+      // 15. UI HANDLERS: EXPLORE, EMOTES, FIXED SMART TV, PHOTOS
+      // =========================================================
+      const exploreMenu = document.getElementById('explore-menu');
+      const explorePlus = document.getElementById('explore-plus');
+      document.getElementById('explore-btn').addEventListener('click', () => {
+        const hidden = exploreMenu.classList.toggle('hidden');
+        explorePlus.style.transform = hidden ? 'rotate(0deg)' : 'rotate(45deg)';
+      });
+
+      document.querySelectorAll('.loc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const loc = btn.dataset.loc;
+          exploreMenu.classList.add('hidden'); explorePlus.style.transform = 'rotate(0deg)';
+          if (state.mode === 'cruise') exitCruiseShip();
+          if (state.mode === 'balloon') landBalloon();
+          state.mode = 'island';
+          if (loc === 'villa') { coupleGroup.position.set(VILLA_X, 0, VILLA_Z - 17.5); coupleGroup.rotation.y = 0; showToast('🏰 Walk straight through the auto-opening gate & doors!'); }
+          else if (loc === 'photos') { coupleGroup.position.set(VILLA_X - 4.5, 0.3, VILLA_Z + 5.5); coupleGroup.rotation.y = 0; showToast('🖼️ Tap any gold portrait to inspect or upload!'); }
+          else if (loc === 'tv') { coupleGroup.position.set(VILLA_X - 7.5, 0.3, VILLA_Z - 1.5); coupleGroup.rotation.y = -Math.PI / 2; document.getElementById('tv-modal').classList.remove('hidden'); }
+          else if (loc === 'cruise') boardCruiseShip();
+          else if (loc === 'balloon') { coupleGroup.position.set(BALLOON_HOME.x + 3.5, 0, BALLOON_HOME.z - 3.5); }
+          else if (loc === 'arch') { coupleGroup.position.set(0, 0, -21); coupleGroup.rotation.y = Math.PI; }
+          else if (loc === 'ferris') { coupleGroup.position.set(-22, 0, -4); }
+          else if (loc === 'lantern') { coupleGroup.position.set(19, 0, -19); }
+          else if (loc === 'waterfall') { coupleGroup.position.set(-16, 0, -16); }
+          else if (loc === 'bonfire') { coupleGroup.position.set(21, 0, 16); }
+          renderContextButtons();
+        });
+      });
+
+      document.getElementById('toggle-nametag-btn').addEventListener('click', () => {
+        state.showNameTag = !state.showNameTag;
+        document.getElementById('nametag-status').textContent = state.showNameTag ? 'ON' : 'OFF';
+        document.getElementById('couple-nametag').style.opacity = state.showNameTag ? '1' : '0';
+      });
+
+      function setAction(act) {
+        state.action = state.action === act ? 'idle' : act;
+        ['hug', 'dance', 'sit', 'kiss', 'propose'].forEach(a => {
+          document.getElementById('btn-' + a).classList.toggle('active-btn', state.action === a);
+        });
+        proposalRose.visible = state.action === 'propose';
+        if (state.action === 'kiss' || state.action === 'propose') playSparkleChime();
+      }
+      ['hug', 'dance', 'sit', 'kiss', 'propose'].forEach(a => {
+        document.getElementById('btn-' + a).addEventListener('click', () => setAction(a));
+      });
+      document.getElementById('btn-run').addEventListener('click', () => {
+        state.isRunning = !state.isRunning;
+        document.getElementById('btn-run').classList.toggle('active-btn', state.isRunning);
+      });
+
+      document.getElementById('quick-skyshot-btn').addEventListener('click', () => launchSkyshot(undefined, undefined, 'random'));
+      document.getElementById('quick-music-btn').addEventListener('click', () => {
+        if (!state.musicPlaying) startMusic(state.currentTrack);
+        else { state.isMuted = !state.isMuted; updateMusicUI(); }
+      });
+
+      document.getElementById('snapshot-btn').addEventListener('click', () => {
+        document.querySelectorAll('.ui-el').forEach(el => el.classList.add('ui-hidden'));
+        renderer.render(scene, camera);
+        setTimeout(() => {
+          try {
+            const link = document.createElement('a');
+            link.download = 'Siddhartha_Tandra_2027_Grand_Mansion.png';
+            link.href = renderer.domElement.toDataURL('image/png');
+            link.click();
+          } catch (e) {}
+          document.querySelectorAll('.ui-el').forEach(el => el.classList.remove('ui-hidden'));
+          showToast('📸 Snapshot saved!');
+        }, 120);
+      });
+
+      // --- 100% FIXED SMART CINEMA TV PLAYER ---
+      const tvModal = document.getElementById('tv-modal');
+      const tvIframe = document.getElementById('tv-embed-iframe');
+      const tvVideo = document.getElementById('tv-native-video');
+      const tvAudioWrap = document.getElementById('tv-audio-wrap');
+      const tvAudio = document.getElementById('tv-native-audio');
+      const tvVis = document.getElementById('tv-visualizer-screen');
+      const ytFallbackBar = document.getElementById('yt-fallback-bar');
+
+      function resetTVScreens() {
+        stopMusic();
+        tvIframe.src = ''; tvIframe.classList.add('hidden');
+        tvVideo.pause(); tvVideo.src = ''; tvVideo.classList.add('hidden');
+        tvAudio.pause(); tvAudio.src = ''; tvAudioWrap.classList.add('hidden');
+        tvVis.classList.add('hidden');
+        ytFallbackBar.classList.add('hidden');
+        state.usingVideoTexture = false;
+        tvScreenMat.map = tvCanvasTex;
+        tvScreenMat.needsUpdate = true;
+      }
+
+      function extractYouTubeID(url) {
+        const clean = url.trim();
+        if (/^[a-zA-Z0-9_-]{11}$/.test(clean)) return clean;
+        const patterns = [
+          /(?:youtube\.com\/watch\?(?:.*&)?v=)([a-zA-Z0-9_-]{11})/,
+          /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+          /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+          /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
+          /(?:music\.youtube\.com\/watch\?(?:.*&)?v=)([a-zA-Z0-9_-]{11})/,
+          /(?:m\.youtube\.com\/watch\?(?:.*&)?v=)([a-zA-Z0-9_-]{11})/
+        ];
+        for (const p of patterns) {
+          const m = clean.match(p);
+          if (m && m[1]) return m[1];
+        }
+        return null;
+      }
+
+      function loadYouTubeEmbed(vid, noCookie = false) {
+        resetTVScreens();
+        state.currentYTId = vid;
+        state.useNoCookieYT = noCookie;
+        const host = noCookie ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com';
+        tvIframe.src = `${host}/embed/${vid}?autoplay=1&rel=0&playsinline=1&modestbranding=1`;
+        tvIframe.classList.remove('hidden');
+        ytFallbackBar.classList.remove('hidden');
+        document.getElementById('yt-nocookie-btn').textContent = noCookie ? '📺 Switch to Standard Embed' : '🍪 Switch to No-Cookie Embed';
+        document.getElementById('yt-open-direct-link').href = `https://www.youtube.com/watch?v=${vid}`;
+        state.tvStatusText = '▶ Playing YouTube Video';
+        showToast(noCookie ? '🍪 Loaded via YouTube No-Cookie Embed' : '📺 Playing YouTube on Smart Cinema TV!');
+      }
+
+      document.getElementById('yt-nocookie-btn').addEventListener('click', () => {
+        if (state.currentYTId) loadYouTubeEmbed(state.currentYTId, !state.useNoCookieYT);
+      });
+
+      document.getElementById('tv-play-url-btn').addEventListener('click', () => {
+        const raw = document.getElementById('tv-url-input').value.trim();
+        if (!raw) { showToast('⚠️ Paste a YouTube, Spotify, Vimeo, or MP4/MP3 link'); return; }
+
+        const ytId = extractYouTubeID(raw);
+        if (ytId) { loadYouTubeEmbed(ytId, false); return; }
+
+        const spotMatch = raw.match(/open\.spotify\.com\/(track|playlist|album)\/([a-zA-Z0-9]+)/);
+        if (spotMatch) {
+          resetTVScreens();
+          tvIframe.src = `https://open.spotify.com/embed/${spotMatch[1]}/${spotMatch[2]}`;
+          tvIframe.classList.remove('hidden');
+          state.tvStatusText = '🎵 Playing Spotify Embed';
+          showToast('🎵 Loaded Spotify on Smart Cinema TV!');
+          return;
+        }
+
+        const vimeoMatch = raw.match(/vimeo\.com\/(\d+)/);
+        if (vimeoMatch) {
+          resetTVScreens();
+          tvIframe.src = `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1`;
+          tvIframe.classList.remove('hidden');
+          state.tvStatusText = '🎬 Playing Vimeo Video';
+          showToast('🎬 Loaded Vimeo on Smart Cinema TV!');
+          return;
+        }
+
+        if (/\.(mp4|webm)(\?.*)?$/i.test(raw)) {
+          resetTVScreens();
+          tvVideo.src = raw; tvVideo.classList.remove('hidden');
+          tvVideo.play().catch(() => {});
+          state.tvStatusText = '🎬 Playing Direct Video';
+          showToast('🎬 Playing Direct Video!');
+          return;
+        }
+
+        if (/\.(mp3|wav|ogg|m4a)(\?.*)?$/i.test(raw)) {
+          resetTVScreens();
+          tvAudio.src = raw; tvAudioWrap.classList.remove('hidden');
+          document.getElementById('tv-audio-title').textContent = 'Direct Audio Stream';
+          tvAudio.play().catch(() => {});
+          state.tvStatusText = '🎧 Playing Direct Audio';
+          showToast('🎧 Playing Direct Audio!');
+          return;
+        }
+        showToast('⚠️ Unrecognized link. Try YouTube, Spotify, Vimeo, or .mp4/.mp3');
+      });
+
+      document.getElementById('jukebox-vol').addEventListener('input', e => {
+        state.jukeboxVol = parseInt(e.target.value, 10) / 100;
+      });
+
+      document.querySelectorAll('.synth-track-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          resetTVScreens();
+          tvVis.classList.remove('hidden');
+          document.getElementById('tv-now-playing').textContent = 'Now Playing: ' + btn.textContent;
+          startMusic(parseInt(btn.dataset.track, 10));
+        });
+      });
+
+      document.getElementById('upload-local-media-btn').addEventListener('click', () => document.getElementById('media-file-input').click());
+      document.getElementById('media-file-input').addEventListener('change', e => {
+        const file = e.target.files[0]; if (!file) return;
+        resetTVScreens();
+        const url = URL.createObjectURL(file);
+        if (file.type.startsWith('audio/')) {
+          tvAudio.src = url; tvAudioWrap.classList.remove('hidden');
+          document.getElementById('tv-audio-title').textContent = file.name;
+          tvAudio.play().catch(() => {});
+        } else {
+          tvVideo.src = url; tvVideo.classList.remove('hidden');
+          tvVideo.play().catch(() => {});
+          // Live 3D VideoTexture directly on the 120-inch TV inside the mansion!
+          const vTex = new THREE.VideoTexture(tvVideo);
+          vTex.minFilter = THREE.LinearFilter; vTex.magFilter = THREE.LinearFilter;
+          tvScreenMat.map = vTex; tvScreenMat.needsUpdate = true;
+          state.usingVideoTexture = true;
+        }
+        state.tvStatusText = '♫ ' + file.name;
+        showToast('🎬 Playing ' + file.name + ' live on your 3D TV!');
+        e.target.value = '';
+      });
+
+      document.getElementById('stop-tv-btn').addEventListener('click', () => {
+        resetTVScreens(); tvVis.classList.remove('hidden');
+        state.tvStatusText = 'Tap TV to Play Favourite Song';
+      });
+      document.getElementById('close-tv-btn').addEventListener('click', () => tvModal.classList.add('hidden'));
+
+      // --- PHOTO MANAGER & LIGHTBOX ---
+      const photoMgrModal = document.getElementById('photo-manager-modal');
+      const lbModal = document.getElementById('lightbox-modal');
+      const lbCanvas = document.getElementById('lb-canvas');
+
+      function openPhotoManager() {
+        const list = document.getElementById('photo-mgr-list');
+        list.innerHTML = '';
+        photoFrameObjects.forEach((fo, idx) => {
+          const row = document.createElement('div');
+          row.className = 'glass-pill p-2.5 rounded-2xl flex items-center justify-between gap-2';
+          row.innerHTML = `
+            <div class="text-xs">
+              <div class="font-semibold text-amber-100">Frame ${idx + 1}: ${fo.cfg.caption}</div>
+              <div class="text-[10px] text-purple-300">Rotation: ${fo.cfg.rotation}° | Zoom: ${Math.round((fo.cfg.zoom || 1.18) * 100)}%</div>
+            </div>
+            <div class="flex gap-1.5">
+              <button class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-pink-500/30 text-xs">👁️ View</button>
+              <button class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-pink-500/30 text-xs">🔄</button>
+            </div>
+          `;
+          const btns = row.querySelectorAll('button');
+          btns[0].addEventListener('click', () => { photoMgrModal.classList.add('hidden'); openLightbox(idx); });
+          btns[1].addEventListener('click', () => {
+            fo.cfg.rotation = (fo.cfg.rotation + 90) % 360;
+            renderPhotoToCanvas(fo.canvas, fo.img, fo.cfg); fo.texture.needsUpdate = true;
+            openPhotoManager();
+          });
+          list.appendChild(row);
+        });
+        photoMgrModal.classList.remove('hidden');
+      }
+
+      function openLightbox(idx) {
+        state.activeFrameIndex = idx;
+        const fo = photoFrameObjects[idx];
+        document.getElementById('lb-title').textContent = `Frame ${idx + 1} — ${fo.cfg.caption}`;
+        document.getElementById('lb-caption-input').value = fo.cfg.caption;
+        document.getElementById('lb-zoom-slider').value = Math.round((fo.cfg.zoom || 1.18) * 100);
+        renderPhotoToCanvas(lbCanvas, fo.img, fo.cfg);
+        lbModal.classList.remove('hidden');
+      }
+
+      document.getElementById('close-photo-mgr-btn').addEventListener('click', () => photoMgrModal.classList.add('hidden'));
+      document.getElementById('mgr-go-gallery-btn').addEventListener('click', () => {
+        photoMgrModal.classList.add('hidden');
+        coupleGroup.position.set(VILLA_X - 4.5, 0.3, VILLA_Z + 5.5);
+        coupleGroup.rotation.y = 0;
+        showToast('🖼️ Standing in front of your Luxury Photo Gallery Wall!');
+      });
+      document.getElementById('close-lb-btn').addEventListener('click', () => lbModal.classList.add('hidden'));
+      document.getElementById('lb-zoom-slider').addEventListener('input', e => {
+        const fo = photoFrameObjects[state.activeFrameIndex];
+        fo.cfg.zoom = parseInt(e.target.value, 10) / 100;
+        renderPhotoToCanvas(fo.canvas, fo.img, fo.cfg); fo.texture.needsUpdate = true;
+        renderPhotoToCanvas(lbCanvas, fo.img, fo.cfg);
+      });
+      document.getElementById('lb-rotate-btn').addEventListener('click', () => {
+        const fo = photoFrameObjects[state.activeFrameIndex];
+        fo.cfg.rotation = (fo.cfg.rotation + 90) % 360;
+        renderPhotoToCanvas(fo.canvas, fo.img, fo.cfg); fo.texture.needsUpdate = true;
+        renderPhotoToCanvas(lbCanvas, fo.img, fo.cfg);
+      });
+      document.getElementById('lb-upload-btn').addEventListener('click', () => document.getElementById('photo-file-input').click());
+      document.getElementById('lb-save-btn').addEventListener('click', () => {
+        const fo = photoFrameObjects[state.activeFrameIndex];
+        const v = document.getElementById('lb-caption-input').value.trim();
+        if (v) fo.cfg.caption = v;
+        renderPhotoToCanvas(fo.canvas, fo.img, fo.cfg); fo.texture.needsUpdate = true;
+        lbModal.classList.add('hidden');
+        showToast('🖼️ Photo Frame saved!');
+      });
+      document.getElementById('photo-file-input').addEventListener('change', e => {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const dataUrl = ev.target.result;
+          const fo = photoFrameObjects[state.activeFrameIndex];
+          fo.img = new Image();
+          fo.img.onload = () => {
+            fo.cfg.rotation = 0; fo.cfg.zoom = 1.1;
+            renderPhotoToCanvas(fo.canvas, fo.img, fo.cfg); fo.texture.needsUpdate = true;
+            renderPhotoToCanvas(lbCanvas, fo.img, fo.cfg);
+            try { if (dataUrl.length < 1500000) localStorage.setItem('st_grand_photo_' + state.activeFrameIndex, dataUrl); } catch (err) {}
+            showToast('📸 Photo uploaded to your Gold Frame!');
+          };
+          fo.img.src = dataUrl;
+        };
+        reader.readAsDataURL(file); e.target.value = '';
+      });
+
+      // Wish Lantern & Love Letter Modals
+      document.getElementById('close-wish-btn').addEventListener('click', () => document.getElementById('wish-modal').classList.add('hidden'));
+      document.getElementById('release-wish-confirm').addEventListener('click', () => {
+        const txt = document.getElementById('wish-input').value.trim();
+        document.getElementById('wish-modal').classList.add('hidden');
+        document.getElementById('wish-input').value = '';
+        spawnSkyLantern(txt);
+      });
+
+      const letterModal = document.getElementById('letter-modal');
+      let typeInterval = null;
+      function openLetterModal() {
+        letterModal.classList.remove('hidden');
+        document.getElementById('letter-read-view').classList.remove('hidden');
+        document.getElementById('letter-edit-view').classList.add('hidden');
+        const target = document.getElementById('letter-typed-text');
+        target.innerHTML = ''; clearInterval(typeInterval);
+        let i = 0;
+        typeInterval = setInterval(() => {
+          if (i < state.letterText.length) { target.innerHTML += state.letterText[i] === '\n' ? '<br>' : state.letterText[i]; i++; }
+          else clearInterval(typeInterval);
+        }, 26);
+      }
+      document.getElementById('close-letter-btn').addEventListener('click', () => { letterModal.classList.add('hidden'); clearInterval(typeInterval); });
+      document.getElementById('edit-letter-toggle').addEventListener('click', () => {
+        clearInterval(typeInterval);
+        document.getElementById('letter-read-view').classList.add('hidden');
+        document.getElementById('letter-edit-view').classList.remove('hidden');
+        document.getElementById('letter-textarea').value = state.letterText;
+      });
+      document.getElementById('save-letter-btn').addEventListener('click', () => {
+        const v = document.getElementById('letter-textarea').value.trim();
+        if (v) { state.letterText = v; try { localStorage.setItem('st_grand_letter', v); } catch (e) {} }
+        openLetterModal(); showToast('💌 Love Letter saved!');
+      });
+
+      // =========================================================
+      // 16. MAIN 60FPS ANIMATION LOOP
+      // =========================================================
+      const clock = new THREE.Clock();
+      const nameTagEl = document.getElementById('couple-nametag');
+      const tempVec = new THREE.Vector3();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const t = clock.getElapsedTime();
+
+        // 1. Sky, Aurora, Shooting Star, Snowfall, Ocean Waves, Fireflies, Dance Floor
+        auroraRibbons.forEach((r, i) => {
+          r.position.x = (i - 1) * 26 + Math.sin(t * 0.4 + i) * 6;
+          r.material.opacity = 0.12 + Math.sin(t * 0.8 + i * 2) * 0.05;
+        });
+
+        shootTimer -= dt;
+        if (shootTimer <= 0) {
+          shootingStar.position.set(55, 58, -85); shootingStar.material.opacity = 1;
+          shootTimer = 5 + Math.random() * 6;
+        }
+        if (shootingStar.material.opacity > 0) {
+          shootingStar.position.x -= dt * 58; shootingStar.position.y -= dt * 26;
+          shootingStar.material.opacity -= dt * 1.1;
+        }
+
+        if (snowPoints.visible) {
+          const sp = snowGeo.attributes.position;
+          for (let i = 0; i < snowCount; i++) {
+            let y = sp.getY(i) - dt * 2.6; if (y < 0) y = 38;
+            sp.setY(i, y); sp.setX(i, sp.getX(i) + Math.sin(t + i) * 0.018);
+          }
+          sp.needsUpdate = true;
+        }
+
+        const posAttr = oceanGeo.attributes.position;
+        for (let i = 0; i < posAttr.count; i += 3) {
+          const ox = posAttr.getX(i), oz = posAttr.getZ(i);
+          posAttr.setY(i, Math.sin(ox * 0.06 + t * 1.4) * Math.cos(oz * 0.06 + t * 1.2) * 0.26);
+        }
+        posAttr.needsUpdate = true;
+
+        fireflies.forEach(ff => {
+          ff.position.y = ff.userData.base.y + Math.sin(t * 2 + ff.userData.phase) * 0.45;
+          ff.position.x = ff.userData.base.x + Math.cos(t * 1.2 + ff.userData.phase) * 0.55;
+        });
+        palmTrees.forEach((crown, i) => { crown.rotation.z = Math.sin(t * 1.3 + i) * 0.06; });
+        fireCore.scale.y = 0.85 + Math.sin(t * 12) * 0.2;
+        fpFlame.scale.y = 0.85 + Math.sin(t * 14) * 0.2;
+        burnerFlame.scale.y = 0.8 + Math.sin(t * 14) * 0.25;
+        waterFallStream.material.opacity = 0.72 + Math.sin(t * 8) * 0.1;
+
+        // Indoor LED Dance Floor
+        danceTiles.forEach((tile, i) => {
+          tile.material.opacity = state.partyLights ? (0.45 + Math.sin(t * 8 + i) * 0.35) : 0.25;
+          if (state.partyLights && Math.floor(t * 4 + i) % 5 === 0) {
+            tile.material.color.setHex(danceColors[(Math.floor(t * 3) + i) % danceColors.length]);
+          }
+        });
+
+        updateTVScreenCanvas(t);
+
+        // Ferris Wheel
+        state.ferrisAngle += dt * 0.24;
+        wheelPivot.rotation.z = state.ferrisAngle;
+        gondolas.forEach(g => { g.rotation.z = -state.ferrisAngle; });
+
+        // Cute Blinking Eyes
+        const blinkScale = (Math.sin(t * 1.1) > 0.98) ? 0.1 : 1;
+        siddhartha.userData.lEye.scale.y = blinkScale; siddhartha.userData.rEye.scale.y = blinkScale;
+        tandra.userData.lEye.scale.y = blinkScale; tandra.userData.rEye.scale.y = blinkScale;
+
+        // 2. SEAMLESS AUTO-OPENING GATE, FRONT DOORS, BACK PATIO DOORS & CUTAWAY ROOF
+        const distGate = Math.hypot(coupleGroup.position.x - VILLA_X, coupleGroup.position.z - (VILLA_Z - 14.2));
+        const distFrontDoor = Math.hypot(coupleGroup.position.x - VILLA_X, coupleGroup.position.z - (VILLA_Z - VILLA_D / 2));
+        const distBackDoor = Math.hypot(coupleGroup.position.x - VILLA_X, coupleGroup.position.z - (VILLA_Z + VILLA_D / 2));
+
+        const tGate = distGate < 4.5 ? 1 : 0;
+        if (tGate === 1 && !state.gateChimed) { playSparkleChime(); state.gateChimed = true; }
+        if (tGate === 0) state.gateChimed = false;
+        state.gateOpenAmt += (tGate - state.gateOpenAmt) * dt * 5;
+        gatePivotL.rotation.y = -state.gateOpenAmt * (Math.PI * 0.5);
+        gatePivotR.rotation.y = state.gateOpenAmt * (Math.PI * 0.5);
+
+        const tFront = distFrontDoor < 4.0 ? 1 : 0;
+        if (tFront === 1 && !state.frontDoorChimed) { playSparkleChime(); state.frontDoorChimed = true; }
+        if (tFront === 0) state.frontDoorChimed = false;
+        state.frontDoorOpenAmt += (tFront - state.frontDoorOpenAmt) * dt * 5;
+        frontDoorL.position.x = -0.98 - state.frontDoorOpenAmt * 1.5;
+        frontDoorR.position.x = 0.98 + state.frontDoorOpenAmt * 1.5;
+
+        const tBack = distBackDoor < 3.8 ? 1 : 0;
+        if (tBack === 1 && !state.backDoorChimed) { playSparkleChime(); state.backDoorChimed = true; }
+        if (tBack === 0) state.backDoorChimed = false;
+        state.backDoorOpenAmt += (tBack - state.backDoorOpenAmt) * dt * 5;
+        backDoorL.position.x = -0.9 - state.backDoorOpenAmt * 1.4;
+        backDoorR.position.x = 0.9 + state.backDoorOpenAmt * 1.4;
+
+        const nowInside = state.mode === 'island' &&
+          Math.abs(coupleGroup.position.x - VILLA_X) < VILLA_W / 2 - 0.3 &&
+          Math.abs(coupleGroup.position.z - VILLA_Z) < VILLA_D / 2 - 0.3;
+        if (nowInside !== state.insideVilla) {
+          state.insideVilla = nowInside;
+          renderContextButtons();
+          if (nowInside) showToast('🏰 Welcome inside Siddhartha & Tandra\'s Grand Love Villa!');
+        }
+        const targetRoofOp = state.insideVilla ? 0.04 : 1.0;
+        roofMat.opacity += (targetRoofOp - roofMat.opacity) * dt * 5;
+        villaRoof.position.y = VILLA_H + 2.8 + (1 - roofMat.opacity) * 4.0;
+        frontWallMat.opacity += ((state.insideVilla ? 0.25 : 1.0) - frontWallMat.opacity) * dt * 5;
+
+        // 3. MOVEMENT, FLYABLE BALLOON & SAILING CRUISE
+        let moveX = state.joystick.x, moveY = state.joystick.y;
+        if (state.keys['w'] || state.keys['arrowup']) moveY = -1;
+        if (state.keys['s'] || state.keys['arrowdown']) moveY = 1;
+        if (state.keys['a'] || state.keys['arrowleft']) moveX = -1;
+        if (state.keys['d'] || state.keys['arrowright']) moveX = 1;
+
+        if (state.mode === 'balloon') {
+          if (state.balloonAutoTour) {
+            state.balloonTourT += dt * 0.22;
+            balloonGroup.position.x = Math.sin(state.balloonTourT) * 34;
+            balloonGroup.position.z = Math.sin(state.balloonTourT * 2) * 20;
+            balloonGroup.position.y = 18 + Math.sin(t * 0.7) * 4;
+          } else {
+            const speed = 11.5 * dt;
+            const sinY = Math.sin(state.cameraYaw), cosY = Math.cos(state.cameraYaw);
+            balloonGroup.position.x += (moveX * cosY + moveY * sinY) * speed;
+            balloonGroup.position.z += (moveY * cosY - moveX * sinY) * speed;
+            balloonGroup.position.x = Math.max(-85, Math.min(85, balloonGroup.position.x));
+            balloonGroup.position.z = Math.max(-85, Math.min(85, balloonGroup.position.z));
+            balloonGroup.position.y = Math.max(4, Math.min(48, balloonGroup.position.y + state.balloonAltInput * 8.0 * dt));
+          }
+          coupleGroup.position.set(balloonGroup.position.x, balloonGroup.position.y + 0.45, balloonGroup.position.z);
+        } else if (state.mode === 'ferris') {
+          const gp = new THREE.Vector3(); gondolas[0].getWorldPosition(gp);
+          coupleGroup.position.set(gp.x, gp.y - 0.8, gp.z);
+        } else {
+          if (state.mode === 'cruise' && state.isSailing) {
+            state.sailAngle += dt * 0.14;
+            const prevX = cruiseGroup.position.x, prevZ = cruiseGroup.position.z;
+            cruiseGroup.position.x = Math.cos(state.sailAngle) * 58;
+            cruiseGroup.position.z = Math.sin(state.sailAngle) * 58;
+            cruiseGroup.rotation.y = -state.sailAngle;
+            coupleGroup.position.x += (cruiseGroup.position.x - prevX);
+            coupleGroup.position.z += (cruiseGroup.position.z - prevZ);
+          }
+          cruiseGroup.position.y = 0.3 + Math.sin(t * 1.6) * 0.15;
+
+          const isMoving = Math.hypot(moveX, moveY) > 0.12;
+          const onTerrace = state.mode === 'island' &&
+            Math.abs(coupleGroup.position.x - VILLA_X) < VILLA_W / 2 + 2 &&
+            coupleGroup.position.z > VILLA_Z - VILLA_D / 2 - 5 && coupleGroup.position.z < VILLA_Z + VILLA_D / 2 + 7;
+          const baseY = state.mode === 'cruise' ? cruiseGroup.position.y + 1.8 : (onTerrace ? 0.3 : 0);
+
+          if (isMoving) {
+            if (state.action !== 'idle') setAction('idle');
+            const speed = (state.isRunning ? 10.2 : 5.8) * dt;
+            const sinY = Math.sin(state.cameraYaw), cosY = Math.cos(state.cameraYaw);
+            const dx = (moveX * cosY + moveY * sinY) * speed;
+            const dz = (moveY * cosY - moveX * sinY) * speed;
+            coupleGroup.position.x += dx; coupleGroup.position.z += dz;
+            coupleGroup.rotation.y = Math.atan2(dx, dz);
+
+            if (state.mode === 'island') {
+              const dist = Math.hypot(coupleGroup.position.x, coupleGroup.position.z);
+              const onPier = coupleGroup.position.x > 35 && coupleGroup.position.x < 49 && Math.abs(coupleGroup.position.z + 2) < 2.4;
+              if (onPier && coupleGroup.position.x > 46.5) boardCruiseShip();
+              else if (dist > 37.8 && !onPier) {
+                const a = Math.atan2(coupleGroup.position.z, coupleGroup.position.x);
+                coupleGroup.position.x = Math.cos(a) * 37.8; coupleGroup.position.z = Math.sin(a) * 37.8;
+              }
+            } else if (state.mode === 'cruise') {
+              const rx = coupleGroup.position.x - cruiseGroup.position.x;
+              const rz = coupleGroup.position.z - cruiseGroup.position.z;
+              coupleGroup.position.x = cruiseGroup.position.x + Math.max(-5.8, Math.min(5.8, rx));
+              coupleGroup.position.z = cruiseGroup.position.z + Math.max(-11, Math.min(12, rz));
+            }
+
+            const freq = state.isRunning ? 14 : 9;
+            const swing = Math.sin(t * freq) * 0.5;
+            siddhartha.userData.leftLeg.rotation.x = swing; siddhartha.userData.rightLeg.rotation.x = -swing;
+            tandra.userData.leftLeg.rotation.x = -swing; tandra.userData.rightLeg.rotation.x = swing;
+            coupleGroup.position.y = baseY + Math.abs(Math.sin(t * freq)) * 0.12;
+          } else {
+            siddhartha.position.y = 0;
+            if (state.action === 'hug') {
+              siddhartha.position.x = -0.22; tandra.position.x = 0.22;
+              siddhartha.rotation.y = 0.65; tandra.rotation.y = -0.65;
+              if (Math.random() < 0.08) spawnCoupleHeart(0xf472b6);
+            } else if (state.action === 'kiss') {
+              siddhartha.position.x = -0.24; tandra.position.x = 0.24;
+              siddhartha.rotation.y = 0.9; tandra.rotation.y = -0.9;
+              if (Math.random() < 0.1) spawnCoupleHeart(0xf43f5e);
+            } else if (state.action === 'dance') {
+              siddhartha.position.x = -0.42; tandra.position.x = 0.42;
+              siddhartha.rotation.y = Math.sin(t * 5) * 0.45; tandra.rotation.y = -Math.sin(t * 5) * 0.45;
+              coupleGroup.position.y = baseY + Math.abs(Math.sin(t * 7)) * 0.28;
+              if (Math.random() < 0.07) spawnCoupleHeart(0xfde047);
+            } else if (state.action === 'propose') {
+              siddhartha.position.x = -0.52; siddhartha.position.y = -0.25; siddhartha.rotation.y = 1.2;
+              tandra.position.x = 0.42; tandra.rotation.y = -1.2;
+              if (Math.random() < 0.1) spawnCoupleHeart(0xfde047);
+            } else if (state.action === 'sit') {
+              siddhartha.position.x = -0.34; tandra.position.x = 0.34;
+              siddhartha.rotation.y = 0; tandra.rotation.y = 0;
+              coupleGroup.position.y = baseY - 0.24;
+            } else {
+              siddhartha.position.x = -0.38; tandra.position.x = 0.38;
+              siddhartha.rotation.y = 0; tandra.rotation.y = 0;
+              coupleGroup.position.y = baseY;
+            }
+            siddhartha.userData.leftLeg.rotation.x = 0; siddhartha.userData.rightLeg.rotation.x = 0;
+            tandra.userData.leftLeg.rotation.x = 0; tandra.userData.rightLeg.rotation.x = 0;
+          }
+        }
+
+        // 4. Proximity Zones on Island
+        if (state.mode === 'island' && !state.insideVilla) {
+          let z = null;
+          if (coupleGroup.position.distanceTo(new THREE.Vector3(0, 0, -24)) < 5.5) z = 'arch';
+          else if (coupleGroup.position.distanceTo(new THREE.Vector3(-25, 0, -4)) < 6.0) z = 'ferris';
+          else if (coupleGroup.position.distanceTo(new THREE.Vector3(36, 0, -2)) < 6.0) z = 'cruise';
+          else if (coupleGroup.position.distanceTo(BALLOON_HOME) < 5.2) z = 'balloon';
+          else if (coupleGroup.position.distanceTo(new THREE.Vector3(21, 0, -21)) < 5.0) z = 'lantern';
+          else if (coupleGroup.position.distanceTo(new THREE.Vector3(24, 0, 18)) < 4.8) z = 'bonfire';
+          if (z !== state.nearZone) { state.nearZone = z; renderContextButtons(); }
+        }
+
+        // 5. Update Hearts, Confetti, Wish Lanterns & Grand Fireworks
+        for (let i = floatingHearts.length - 1; i >= 0; i--) {
+          const h = floatingHearts[i];
+          h.mesh.position.y += h.vy; h.life -= dt * 0.85; h.mesh.material.opacity = Math.max(0, h.life);
+          if (h.life <= 0) { scene.remove(h.mesh); floatingHearts.splice(i, 1); }
+        }
+        for (let i = releasedLanterns.length - 1; i >= 0; i--) {
+          const rl = releasedLanterns[i];
+          rl.mesh.position.x += rl.vx; rl.mesh.position.y += rl.vy; rl.mesh.position.z += rl.vz;
+          if (rl.mesh.position.y > 65) { scene.remove(rl.mesh); releasedLanterns.splice(i, 1); }
+        }
+        for (let i = risingRockets.length - 1; i >= 0; i--) {
+          const r = risingRockets[i]; r.mesh.position.y += r.vy;
+          if (r.mesh.position.y >= r.targetY) {
+            explodeFirework(r.mesh.position.x, r.mesh.position.y, r.mesh.position.z, r.col, r.style);
+            scene.remove(r.mesh); risingRockets.splice(i, 1);
+          }
+        }
+        for (let i = fireworkBursts.length - 1; i >= 0; i--) {
+          const fw = fireworkBursts[i]; fw.life -= dt * 0.65;
+          fw.particles.forEach(p => {
+            p.position.x += p.userData.vx; p.position.y += p.userData.vy; p.position.z += p.userData.vz;
+            p.userData.vy -= p.userData.grav; p.material.opacity = Math.max(0, fw.life);
+          });
+          if (fw.life <= 0) { fw.particles.forEach(p => scene.remove(p)); fireworkBursts.splice(i, 1); }
+        }
+        if (fireworkFlashLight.intensity > 0) fireworkFlashLight.intensity = Math.max(0, fireworkFlashLight.intensity - dt * 5);
+
+        // 6. Smooth Follow Camera
+        const targetLook = new THREE.Vector3(coupleGroup.position.x, coupleGroup.position.y + 1.65, coupleGroup.position.z);
+        const camX = targetLook.x + Math.sin(state.cameraYaw) * Math.cos(state.cameraPitch) * state.cameraDist;
+        const camY = targetLook.y + Math.sin(state.cameraPitch) * state.cameraDist;
+        const camZ = targetLook.z + Math.cos(state.cameraYaw) * Math.cos(state.cameraPitch) * state.cameraDist;
+        camera.position.lerp(new THREE.Vector3(camX, camY, camZ), 0.12);
+        camera.lookAt(targetLook);
+
+        // 7. Project Couple Name Tag
+        if (state.showNameTag) {
+          tempVec.set(coupleGroup.position.x, coupleGroup.position.y + 2.55, coupleGroup.position.z);
+          tempVec.project(camera);
+          nameTagEl.style.left = (tempVec.x * 0.5 + 0.5) * window.innerWidth + 'px';
+          nameTagEl.style.top = (-tempVec.y * 0.5 + 0.5) * window.innerHeight + 'px';
+          nameTagEl.style.display = tempVec.z < 1 ? 'block' : 'none';
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      applySkyMood();
+      showToast("✨ Welcome to Siddhartha & Tandra's 2027 Grand Mansion Island!");
+      renderContextButtons();
+      animate();
+    };
+  </script>
+</body>
+</html>
